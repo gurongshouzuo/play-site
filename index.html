@@ -212,7 +212,7 @@ footer .sp{flex:1}
 .search{transition:border-color .15s,box-shadow .15s}
 .search:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,150,60,.22),var(--shadow)}
 .search input:focus-visible{outline:none}
-.btn,.tab,.topbar a.back,.btn-auth,.btn-logout{transition:background .15s,border-color .15s,filter .15s,transform .1s}
+.btn,.tab,.topbar a.back,.btn-auth,.user-chip{transition:background .15s,border-color .15s,filter .15s,transform .1s}
 @media(hover:hover){
   .btn:hover{border-color:var(--amber)}
   .btn.primary:hover,.btn.amber:hover{filter:brightness(1.1)}
@@ -233,14 +233,29 @@ footer .sp{flex:1}
 .btn-auth{background:var(--amber);border:1px solid var(--amber);color:#2a1a05;font-weight:700;
   border-radius:999px;padding:8px 16px;font-size:14px;min-height:38px;white-space:nowrap}
 @media(hover:hover){.btn-auth:hover{background:#f0a44a;border-color:#f0a44a}}
+.user-menu-wrap{position:relative;display:inline-flex}
 .user-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.4);
-  border-radius:999px;padding:4px 5px 4px 4px;min-height:38px}
+  background:none;color:#fff;border-radius:999px;padding:4px 10px 4px 4px;min-height:38px}
+@media(hover:hover){.user-chip:hover{background:rgba(255,255,255,.12)}}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#2a1a05;font-size:13px;
   font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .user-chip .u-name{font-size:13.5px;font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn-logout{background:none;border:0;color:#c8d3ea;font-size:13px;padding:6px 10px;border-radius:999px;min-height:32px;white-space:nowrap}
-@media(hover:hover){.btn-logout:hover{background:rgba(255,255,255,.14);color:#fff}}
+.user-chip .chev{font-size:11px;color:#c8d3ea;flex:none}
+.user-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:172px;
+  background:var(--paper2);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 12px 32px rgba(10,20,40,.28);padding:6px}
+.user-menu[hidden]{display:none}
+.user-menu button{display:flex;align-items:center;width:100%;border:0;background:none;text-align:left;
+  border-radius:9px;padding:10px 12px;min-height:44px;font-size:14.5px;font-weight:600;white-space:nowrap}
+@media(hover:hover){.user-menu button:hover{background:var(--paper)}}
+.user-menu button:active{background:var(--paper)}
+.auth-tabs[hidden]{display:none}
+.auth-forgot{text-align:right;margin:-6px 0 10px}
+.auth-forgot button{background:none;border:0;color:var(--amber2);font-weight:600;
+  padding:6px 2px;min-height:36px;font-size:13.5px}
+@media (prefers-color-scheme:dark){.auth-forgot button{color:#f4b266}}
+.auth-forgot button:disabled{opacity:.55;cursor:not-allowed}
 /* ===== 登录 / 注册弹窗 ===== */
 .overlay{position:fixed;inset:0;z-index:80;background:rgba(10,20,40,.62);display:none;
   align-items:flex-end;justify-content:center;overscroll-behavior:contain}
@@ -292,9 +307,8 @@ footer .sp{flex:1}
   .topbar a.back{padding:7px 10px;font-size:13px;min-height:36px}
   .topbar a.back .back-word{display:none}
   .btn-auth{padding:7px 12px;font-size:13.5px;min-height:36px}
-  .user-chip{gap:6px;padding:3px 4px 3px 3px;min-height:36px}
+  .user-chip{gap:6px;padding:3px 8px 3px 3px;min-height:36px}
   .user-chip .u-name{max-width:62px;font-size:13px}
-  .btn-logout{padding:5px 8px;font-size:12.5px}
   .hero{padding:26px 0 24px}
   .hero p{font-size:14.5px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
@@ -367,8 +381,8 @@ footer .sp{flex:1}
   <div class="sheet">
     <div class="sheet-head"><h2 id="authTitle">登录</h2>
       <button class="btn-x" id="btnCloseAuth" type="button" aria-label="关闭">✕</button></div>
-    <p class="auth-sub">一个账号，大学生成长实验室各站通用，登录状态跨站保持。不登录也能玩全部游戏。</p>
-    <div class="auth-tabs" role="tablist" aria-label="登录方式">
+    <p class="auth-sub" id="authSub">一个账号，大学生成长实验室各站通用，登录状态跨站保持。不登录也能玩全部游戏。</p>
+    <div class="auth-tabs" id="authTabs" role="tablist" aria-label="登录方式">
       <button data-authtab="password" class="on" type="button" role="tab" aria-selected="true">密码登录</button>
       <button data-authtab="otp" type="button" role="tab" aria-selected="false">免密链接</button>
       <button data-authtab="register" type="button" role="tab" aria-selected="false">注册</button>
@@ -379,8 +393,9 @@ footer .sp{flex:1}
         <input type="email" id="loginEmail" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
       <div class="field"><label for="loginPassword">密码</label>
         <input type="password" id="loginPassword" autocomplete="current-password" placeholder="输入密码"></div>
+      <p class="auth-forgot"><button type="button" id="btnForgotPassword">忘记密码</button></p>
       <button class="btn-main" id="btnPasswordLogin" type="submit">登录</button>
-      <p class="auth-hint">还没有账号？<button type="button" data-goto-tab="register">去注册</button> · 忘了密码？<button type="button" data-goto-tab="otp">用免密链接登录</button></p>
+      <p class="auth-hint">还没有账号？<button type="button" data-goto-tab="register">去注册</button> · 没设置过密码？<button type="button" data-goto-tab="otp">用免密链接登录</button>，登录后再设置密码</p>
     </form>
 
     <form class="auth-pane" id="paneOtp" hidden novalidate>
@@ -397,6 +412,15 @@ footer .sp{flex:1}
         <input type="password" id="regPassword" autocomplete="new-password" placeholder="至少 6 位"></div>
       <button class="btn-main" id="btnRegister" type="submit">注册</button>
       <p class="auth-hint">注册后确认邮件会发到你的邮箱，点邮件里的确认链接激活账号，再回来登录。</p>
+    </form>
+
+    <form class="auth-pane" id="paneSetPassword" hidden novalidate>
+      <div class="field"><label for="newPassword">新密码（至少 6 位）</label>
+        <input type="password" id="newPassword" autocomplete="new-password" placeholder="至少 6 位"></div>
+      <div class="field"><label for="confirmPassword">再输一次新密码</label>
+        <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="和上面一致"></div>
+      <button class="btn-main" id="btnSetPassword" type="submit">保存密码</button>
+      <p class="auth-hint">保存后就能用邮箱 + 密码登录实验室各站，不用再等邮件链接。</p>
     </form>
 
     <p class="auth-status" id="authStatus" aria-live="polite"></p>
@@ -1332,6 +1356,7 @@ renderGrid();
 /* ============================================================
    全站统一登录（与快闪同一 Supabase 项目）
    - 邮箱+密码登录 / 邮箱注册（确认链接）/ 免密魔法链接
+   - 忘记密码发重置邮件，recovery 回站弹设置新密码；登录后菜单可设置密码
    - 登录态存 .dxsczsys.com 域 cookie（30 天），各子域名共享；
      非该域名（如预览地址）回退 localStorage
    - 未登录游戏照常可玩，登录只影响顶栏账号区与行为记录
@@ -1340,7 +1365,8 @@ renderGrid();
 var SUPABASE_URL="https://fhbbrhetptutemajtdxx.supabase.co";
 var SUPABASE_KEY="sb_publishable_r9FZ7vBBRMABHw7zjDdjew_8XXw71d6";
 var sb=null,currentUser=null,myProfile=null,profileEnsuredFor=null,pageViewTracked=false;
-var otpCountdown=null,lastAuthFocus=null;
+var otpCountdown=null,resetCountdown=null,lastAuthFocus=null;
+var setPwMode="account",recoveryPrompted=false;
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function emailPrefix(){return currentUser&&currentUser.email?currentUser.email.split("@")[0]:""}
@@ -1403,10 +1429,15 @@ function renderAuthArea(){
     var av=(myProfile&&myProfile.avatar_url)
       ?'<span class="avatar"><img src="'+escHtml(myProfile.avatar_url)+'" alt=""></span>'
       :'<span class="avatar">'+escHtml(name.trim().charAt(0).toUpperCase()||"同")+"</span>";
-    area.innerHTML='<span class="user-chip">'+av+
-      '<span class="u-name" title="'+escHtml(currentUser.email||"")+'">'+escHtml(name)+"</span>"+
-      '<button class="btn-logout" id="btnLogout" type="button">退出</button></span>';
-    $("#btnLogout").onclick=doLogout;
+    area.innerHTML='<span class="user-menu-wrap">'+
+      '<button class="user-chip" id="btnUserMenu" type="button" aria-haspopup="menu" aria-expanded="false" title="'+escHtml(currentUser.email||"")+'">'+av+
+      '<span class="u-name">'+escHtml(name)+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
+      '<span class="user-menu" id="userMenu" role="menu" hidden>'+
+      '<button id="btnMenuSetPassword" type="button" role="menuitem">设置密码</button>'+
+      '<button id="btnLogout" type="button" role="menuitem">退出登录</button></span></span>';
+    $("#btnUserMenu").onclick=function(e){e.stopPropagation();toggleUserMenu()};
+    $("#btnMenuSetPassword").onclick=function(){closeUserMenu();openSetPassword("account")};
+    $("#btnLogout").onclick=function(){closeUserMenu();doLogout()};
   }else{
     area.innerHTML='<button class="btn-auth" id="btnOpenAuth" type="button">登录 / 注册</button>';
     $("#btnOpenAuth").onclick=function(){openAuth("password")};
@@ -1432,7 +1463,15 @@ function switchAuthTab(tab){
   $("#panePassword").hidden=tab!=="password";
   $("#paneOtp").hidden=tab!=="otp";
   $("#paneRegister").hidden=tab!=="register";
-  $("#authTitle").textContent=tab==="register"?"注册账号":"登录";
+  $("#paneSetPassword").hidden=tab!=="setpw";
+  $("#authTabs").hidden=tab==="setpw";
+  $("#authTitle").textContent=tab==="register"?"注册账号":
+    tab==="setpw"?(setPwMode==="recovery"?"设置新密码":"设置密码"):"登录";
+  $("#authSub").textContent=tab==="setpw"
+    ?(setPwMode==="recovery"
+      ?"你是通过重置链接回来的，设置一个新密码，之后就能用邮箱 + 密码登录。"
+      :"给这个账号设置一个密码，之后就能用邮箱 + 密码登录实验室各站。")
+    :"一个账号，大学生成长实验室各站通用，登录状态跨站保持。不登录也能玩全部游戏。";
   authStatus("");
 }
 function openAuth(tab){
@@ -1451,6 +1490,29 @@ function closeAuth(){
   document.body.style.overflow="";
   if(lastAuthFocus&&lastAuthFocus.focus&&document.contains(lastAuthFocus))lastAuthFocus.focus();
 }
+function openSetPassword(mode){
+  setPwMode=mode||"account";
+  $("#newPassword").value="";$("#confirmPassword").value="";
+  openAuth("setpw");
+}
+function closeUserMenu(){
+  var m=$("#userMenu"),b=$("#btnUserMenu");
+  if(m)m.hidden=true;
+  if(b)b.setAttribute("aria-expanded","false");
+}
+function toggleUserMenu(){
+  var m=$("#userMenu"),b=$("#btnUserMenu");
+  if(!m||!b)return;
+  var willOpen=m.hidden;
+  m.hidden=!willOpen;
+  b.setAttribute("aria-expanded",willOpen?"true":"false");
+}
+function promptRecoverySetPassword(){
+  if(recoveryPrompted)return;
+  recoveryPrompted=true;
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  openSetPassword("recovery");
+}
 function friendlyAuthError(err){
   var m=(err&&(err.message||err.msg))||"",code=(err&&err.code)||"";
   if(/Email not confirmed/i.test(m))return "邮箱还没确认：先去邮箱点确认链接，再回来登录。";
@@ -1460,6 +1522,8 @@ function friendlyAuthError(err){
   if(/expired|invalid.*token|otp/i.test(m)||code==="otp_expired")return "链接已失效或过期，重新发送一个吧。";
   if(/Password should be|at least 6/i.test(m)||code==="weak_password")return "密码太短，至少 6 位。";
   if(/valid email|invalid.*email/i.test(m))return "邮箱格式看起来不对，请检查一下。";
+  if(/different from the old password/i.test(m))return "新密码不能和旧密码一样，换一个吧。";
+  if(/Auth session missing|session.*missing/i.test(m))return "登录状态已失效，请重新发送重置邮件。";
   if(/fetch|network/i.test(m))return "网络连接失败，检查网络后重试。";
   return m?("操作失败："+m):"操作失败，请稍后再试。";
 }
@@ -1522,6 +1586,46 @@ function doSendOtp(e){
     setBtnBusy("btnSendOtp",false,"发送登录链接");
   });
 }
+function doForgotPassword(){
+  if(!sb){authStatus("登录服务还没加载成功，检查网络后刷新页面再试。","err");return}
+  var email=$("#loginEmail").value.trim();
+  if(!validEmail(email)){
+    authStatus("请先在上面填好邮箱，再点「忘记密码」，重置邮件会发到这个邮箱。","err");
+    $("#loginEmail").focus();return;
+  }
+  var btn=$("#btnForgotPassword");
+  btn.disabled=true;btn.textContent="发送中…";authStatus("");
+  sb.auth.resetPasswordForEmail(email,{redirectTo:"https://play.dxsczsys.com/"}).then(function(r){
+    if(r.error)throw r.error;
+    authStatus("如果 "+email+" 已注册，重置邮件会发到这个邮箱：点开邮件里的链接，回来设置新密码（没设置过密码的账号也可以这样设置；没收到看看垃圾邮件箱）。","ok");
+    var left=60;
+    btn.textContent=left+" 秒后可重发";
+    clearInterval(resetCountdown);
+    resetCountdown=setInterval(function(){
+      left--;
+      if(left<=0){clearInterval(resetCountdown);btn.disabled=false;btn.textContent="忘记密码"}
+      else btn.textContent=left+" 秒后可重发";
+    },1000);
+  }).catch(function(err){
+    authStatus(friendlyAuthError(err),"err");
+    btn.disabled=false;btn.textContent="忘记密码";
+  });
+}
+function doSetPassword(e){
+  e.preventDefault();
+  if(!sb){authStatus("登录服务还没加载成功，检查网络后刷新页面再试。","err");return}
+  if(!currentUser){authStatus("登录状态已失效，请重新发送重置邮件，或先用免密链接登录。","err");return}
+  var pw=$("#newPassword").value,pw2=$("#confirmPassword").value;
+  if(pw.length<6){authStatus("新密码至少 6 位。","err");$("#newPassword").focus();return}
+  if(pw!==pw2){authStatus("两次输入的新密码不一致，请检查。","err");$("#confirmPassword").focus();return}
+  setBtnBusy("btnSetPassword",true,"保存中…");authStatus("");
+  sb.auth.updateUser({password:pw}).then(function(r){
+    if(r.error)throw r.error;
+    $("#newPassword").value="";$("#confirmPassword").value="";
+    closeAuth();toast("密码设置成功，以后可以用邮箱 + 密码登录了");
+  }).catch(function(err){authStatus(friendlyAuthError(err),"err")})
+   .then(function(){setBtnBusy("btnSetPassword",false,"保存密码")});
+}
 function doLogout(){
   if(!sb)return;
   sb.auth.signOut().then(function(){toast("已退出登录")})
@@ -1572,15 +1676,21 @@ $$("[data-goto-tab]").forEach(function(b){
 });
 $("#btnCloseAuth").addEventListener("click",closeAuth);
 $("#authOverlay").addEventListener("click",function(e){if(e.target===this)closeAuth()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAuth()});
+document.addEventListener("click",function(e){
+  if(!e.target.closest||!e.target.closest(".user-menu-wrap"))closeUserMenu();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeUserMenu();closeAuth()}});
 $("#panePassword").addEventListener("submit",doPasswordLogin);
 $("#paneRegister").addEventListener("submit",doRegister);
 $("#paneOtp").addEventListener("submit",doSendOtp);
+$("#btnForgotPassword").addEventListener("click",doForgotPassword);
+$("#paneSetPassword").addEventListener("submit",doSetPassword);
 renderAuthArea();
 (function initAuth(){
   var hashParams=new URLSearchParams((location.hash||"").replace(/^#/,""));
   var hashError=hashParams.get("error_description")||hashParams.get("error_code")||"";
   var hashLogin=!!hashParams.get("access_token");
+  var hashRecovery=hashParams.get("type")==="recovery";
   if(window.supabase&&window.supabase.createClient){
     try{
       sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{
@@ -1602,7 +1712,11 @@ renderAuthArea();
       renderAuthArea();
       /* 推迟一拍再查 profiles，避免在 auth 回调里直接发请求 */
       setTimeout(ensureProfile,0);
-      if(event==="SIGNED_IN"&&hashLogin){hashLogin=false;closeAuth();toast("登录成功，欢迎回来")}
+      if(event==="PASSWORD_RECOVERY"||(hashRecovery&&session&&
+          (event==="SIGNED_IN"||event==="INITIAL_SESSION"))){
+        hashRecovery=false;hashLogin=false;
+        setTimeout(promptRecoverySetPassword,0);
+      }else if(event==="SIGNED_IN"&&hashLogin){hashLogin=false;closeAuth();toast("登录成功，欢迎回来")}
     });
   }
   if(hashError){
