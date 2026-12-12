@@ -290,6 +290,7 @@ footer .sp{flex:1}
 .auth-hint{font-size:13px;color:var(--muted);margin:12px 2px 0;text-align:center;line-height:1.7}
 .auth-hint button{background:none;border:0;color:var(--amber2);font-weight:700;padding:6px 2px;min-height:36px;font-size:13px}
 @media (prefers-color-scheme:dark){.auth-hint button{color:#f4b266}}
+.verify-text{font-size:14.5px;line-height:1.75;margin:0 2px 16px;overflow-wrap:anywhere}
 .auth-status{font-size:14px;min-height:22px;margin:14px 2px 0;text-align:center;line-height:1.6;color:var(--amber2)}
 .auth-status.err{color:var(--bad)} .auth-status.ok{color:var(--good)}
 @media (prefers-color-scheme:dark){.auth-status{color:#f4b266}.auth-status.err{color:#ff9d8f}.auth-status.ok{color:#7fd08f}}
@@ -413,6 +414,12 @@ footer .sp{flex:1}
       <button class="btn-main" id="btnRegister" type="submit">注册</button>
       <p class="auth-hint">注册后确认邮件会发到你的邮箱，点邮件里的确认链接激活账号，再回来登录。</p>
     </form>
+
+    <div class="auth-pane" id="paneVerifyEmail" hidden>
+      <p class="verify-text" id="verifyEmailText">为保障账号安全，设置或修改密码前需要先验证邮箱。</p>
+      <button class="btn-main" id="btnSendVerifyEmail" type="button">发送验证邮件</button>
+      <p class="auth-hint">点开邮件里的链接回到本站后，才能输入新密码。没收到看看垃圾邮件箱；链接只能用一次，建议在常用浏览器里打开。</p>
+    </div>
 
     <form class="auth-pane" id="paneSetPassword" hidden novalidate>
       <div class="field"><label for="newPassword">新密码（至少 6 位）</label>
@@ -1356,7 +1363,9 @@ renderGrid();
 /* ============================================================
    全站统一登录（与快闪同一 Supabase 项目）
    - 邮箱+密码登录 / 邮箱注册（确认链接）/ 免密魔法链接
-   - 忘记密码发重置邮件，recovery 回站弹设置新密码；登录后菜单可设置密码
+   - 忘记密码发重置邮件，recovery 回站弹设置新密码
+   - 安全规则：已有密码改新密码前必须邮箱验证。登录后菜单「设置密码」
+     只发验证邮件（resetPasswordForEmail），点链接回来才输入新密码
    - 登录态存 .dxsczsys.com 域 cookie（30 天），各子域名共享；
      非该域名（如预览地址）回退 localStorage
    - 未登录游戏照常可玩，登录只影响顶栏账号区与行为记录
@@ -1365,7 +1374,7 @@ renderGrid();
 var SUPABASE_URL="https://fhbbrhetptutemajtdxx.supabase.co";
 var SUPABASE_KEY="sb_publishable_r9FZ7vBBRMABHw7zjDdjew_8XXw71d6";
 var sb=null,currentUser=null,myProfile=null,profileEnsuredFor=null,pageViewTracked=false;
-var otpCountdown=null,resetCountdown=null,lastAuthFocus=null;
+var otpCountdown=null,resetCountdown=null,verifyCountdown=null,verifyResendLeft=0,lastAuthFocus=null;
 var setPwMode="account",recoveryPrompted=false;
 function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1436,7 +1445,7 @@ function renderAuthArea(){
       '<button id="btnMenuSetPassword" type="button" role="menuitem">设置密码</button>'+
       '<button id="btnLogout" type="button" role="menuitem">退出登录</button></span></span>';
     $("#btnUserMenu").onclick=function(e){e.stopPropagation();toggleUserMenu()};
-    $("#btnMenuSetPassword").onclick=function(){closeUserMenu();openSetPassword("account")};
+    $("#btnMenuSetPassword").onclick=function(){closeUserMenu();openVerifyEmail()};
     $("#btnLogout").onclick=function(){closeUserMenu();doLogout()};
   }else{
     area.innerHTML='<button class="btn-auth" id="btnOpenAuth" type="button">登录 / 注册</button>';
@@ -1463,14 +1472,16 @@ function switchAuthTab(tab){
   $("#panePassword").hidden=tab!=="password";
   $("#paneOtp").hidden=tab!=="otp";
   $("#paneRegister").hidden=tab!=="register";
+  $("#paneVerifyEmail").hidden=tab!=="verify";
   $("#paneSetPassword").hidden=tab!=="setpw";
-  $("#authTabs").hidden=tab==="setpw";
+  $("#authTabs").hidden=tab==="setpw"||tab==="verify";
   $("#authTitle").textContent=tab==="register"?"注册账号":
-    tab==="setpw"?(setPwMode==="recovery"?"设置新密码":"设置密码"):"登录";
-  $("#authSub").textContent=tab==="setpw"
-    ?(setPwMode==="recovery"
-      ?"你是通过重置链接回来的，设置一个新密码，之后就能用邮箱 + 密码登录。"
-      :"给这个账号设置一个密码，之后就能用邮箱 + 密码登录实验室各站。")
+    tab==="verify"?"验证邮箱":
+    tab==="setpw"?"设置新密码":"登录";
+  $("#authSub").textContent=tab==="verify"
+    ?"确认是你本人在操作，再设置新密码。"
+    :tab==="setpw"
+    ?"你是通过邮箱验证链接回来的，设置一个新密码，之后就能用邮箱 + 密码登录。"
     :"一个账号，大学生成长实验室各站通用，登录状态跨站保持。不登录也能玩全部游戏。";
   authStatus("");
 }
@@ -1586,6 +1597,44 @@ function doSendOtp(e){
     setBtnBusy("btnSendOtp",false,"发送登录链接");
   });
 }
+/* --- 安全规则：设置 / 修改密码前必须邮箱验证 ---
+   登录后菜单「设置密码」只发验证邮件；点链接回来（recovery）才输入新密码。 */
+function openVerifyEmail(){
+  if(!currentUser||!currentUser.email){toast("登录状态已失效，请先重新登录");return}
+  $("#verifyEmailText").textContent="为保障账号安全，设置或修改密码前需要先验证邮箱。"+
+    "验证邮件将发到 "+currentUser.email+"，点开邮件里的链接回到本站后，才能输入新密码。";
+  openAuth("verify");
+  setTimeout(function(){$("#btnCloseAuth").focus()},80);
+  sendVerifyEmail();
+}
+function sendVerifyEmail(){
+  if(!sb){authStatus("登录服务还没加载成功，检查网络后刷新页面再试。","err");return}
+  if(!currentUser||!currentUser.email){authStatus("登录状态已失效，请先重新登录。","err");return}
+  var email=currentUser.email,btn=$("#btnSendVerifyEmail");
+  if(verifyResendLeft>0){
+    btn.disabled=true;btn.textContent=verifyResendLeft+" 秒后可重发";
+    authStatus("验证邮件已发到 "+email+"，请查收邮箱，点开链接回来设置新密码（没收到看看垃圾邮件箱）。","ok");
+    return;
+  }
+  btn.disabled=true;btn.textContent="发送中…";authStatus("");
+  sb.auth.resetPasswordForEmail(email,{redirectTo:"https://play.dxsczsys.com/"}).then(function(r){
+    if(r.error)throw r.error;
+    authStatus("验证邮件已发到 "+email+"：点开邮件里的链接，回来后就能输入新密码（没收到看看垃圾邮件箱）。","ok");
+    verifyResendLeft=60;
+    btn.textContent=verifyResendLeft+" 秒后可重发";
+    clearInterval(verifyCountdown);
+    verifyCountdown=setInterval(function(){
+      verifyResendLeft--;
+      if(verifyResendLeft<=0){
+        clearInterval(verifyCountdown);verifyResendLeft=0;
+        btn.disabled=false;btn.textContent="重新发送验证邮件";
+      }else btn.textContent=verifyResendLeft+" 秒后可重发";
+    },1000);
+  }).catch(function(err){
+    authStatus(friendlyAuthError(err),"err");
+    btn.disabled=false;btn.textContent="发送验证邮件";
+  });
+}
 function doForgotPassword(){
   if(!sb){authStatus("登录服务还没加载成功，检查网络后刷新页面再试。","err");return}
   var email=$("#loginEmail").value.trim();
@@ -1615,6 +1664,7 @@ function doSetPassword(e){
   e.preventDefault();
   if(!sb){authStatus("登录服务还没加载成功，检查网络后刷新页面再试。","err");return}
   if(!currentUser){authStatus("登录状态已失效，请重新发送重置邮件，或先用免密链接登录。","err");return}
+  if(setPwMode!=="recovery"){openVerifyEmail();return}
   var pw=$("#newPassword").value,pw2=$("#confirmPassword").value;
   if(pw.length<6){authStatus("新密码至少 6 位。","err");$("#newPassword").focus();return}
   if(pw!==pw2){authStatus("两次输入的新密码不一致，请检查。","err");$("#confirmPassword").focus();return}
@@ -1684,6 +1734,7 @@ $("#panePassword").addEventListener("submit",doPasswordLogin);
 $("#paneRegister").addEventListener("submit",doRegister);
 $("#paneOtp").addEventListener("submit",doSendOtp);
 $("#btnForgotPassword").addEventListener("click",doForgotPassword);
+$("#btnSendVerifyEmail").addEventListener("click",sendVerifyEmail);
 $("#paneSetPassword").addEventListener("submit",doSetPassword);
 renderAuthArea();
 (function initAuth(){
