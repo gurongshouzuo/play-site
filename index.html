@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>大学生成长实验室 · 娱乐实验台</title>
+<style>
+:root{
+  --paper:#faf5ec; --paper2:#fffdf7; --ink:#1c2b3a; --muted:#6b7a89;
+  --navy:#12325e; --navy2:#0d2749; --amber:#e8963c; --amber2:#c9741d;
+  --line:#e7dcc8; --card:#fffdf7; --good:#2e8b57; --bad:#c0392b;
+  --shadow:0 1px 2px rgba(18,50,94,.06),0 8px 24px rgba(18,50,94,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0c1a2e;--paper2:#10233c;--ink:#eef2f7;--muted:#9db0c4;--navy:#7fb0e8;--navy2:#0a1c33;--line:#24405f;--card:#122740;--shadow:0 8px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+/* topbar */
+.topbar{position:sticky;top:0;z-index:30;background:var(--navy2);color:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:12px;min-height:56px;padding-top:6px;padding-bottom:6px}
+.topbar img{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
+.topbar .brand{font-weight:700;font-size:16px;line-height:1.25}
+.topbar .brand small{display:block;font-weight:400;font-size:12px;color:#b9cbe2}
+.topbar .sp{flex:1}
+.topbar a.back{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;
+  padding:8px 14px;font-size:14px;min-height:38px;display:inline-flex;align-items:center;white-space:nowrap}
+.topbar a.back:hover{background:rgba(255,255,255,.12)}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--navy2),#1b4479 70%,#24538c);color:#fff;padding:34px 0 30px}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(160deg,#081627,#12325e 75%,#1b4479)}}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);letter-spacing:.5px}
+.hero h1 em{font-style:normal;color:#f4b266}
+.hero p{margin:0;color:#cfdef2;max-width:640px;font-size:15px}
+.hero .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero .stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-size:13px;color:#e6eef9}
+.hero .stat b{color:#f4b266;font-size:16px;margin-right:4px}
+/* toolbar */
+.toolbar{position:sticky;top:56px;z-index:20;background:var(--paper);padding:14px 0 10px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:0 14px;box-shadow:var(--shadow)}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;border:0;background:none;outline:none;min-height:48px;font-size:16px;min-width:0}
+.tabs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;min-height:40px;font-size:15px}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.tab[aria-selected="true"]{background:#2c5f9e;border-color:#2c5f9e}}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;padding:8px 0 8px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+.card{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:150px;transition:transform .15s,border-color .15s}
+@media(hover:hover){.card:hover{transform:translateY(-3px);border-color:var(--amber)}}
+.card .tile{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.card .tile svg{width:26px;height:26px}
+.card h3{margin:2px 0 0;font-size:17px}
+.card p{margin:0;font-size:13px;color:var(--muted);flex:1}
+.card .go{font-size:13px;font-weight:600;color:var(--amber2)}
+@media (prefers-color-scheme:dark){.card .go{color:#f4b266}}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+.section-note{color:var(--muted);font-size:14px;margin:18px 0 4px}
+/* play view */
+#playView{display:none;padding:18px 0 40px}
+#playView.on{display:block}
+#homeView.off{display:none}
+.play-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 18px;min-height:42px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{background:#2c5f9e;border-color:#2c5f9e}}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.play-head h2{margin:0;font-size:24px}
+.play-desc{color:var(--muted);margin:0 0 16px;font-size:14px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 16px}
+@media(min-width:760px){.stage{padding:28px}}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.hud .pill{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.hud .pill b{color:var(--amber2)}
+@media (prefers-color-scheme:dark){.hud .pill b{color:#f4b266}}
+.hud .sp{flex:1}
+.msg{min-height:26px;font-weight:600;margin:12px 0 0;text-align:center}
+.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+.center{text-align:center}
+.big-num{font-size:52px;font-weight:800;color:var(--navy);line-height:1.1}
+@media (prefers-color-scheme:dark){.big-num{color:#a9c9ef}}
+/* reaction */
+.react-pad{height:300px;border-radius:18px;display:grid;place-items:center;text-align:center;padding:20px;
+  color:#fff;font-size:22px;font-weight:700;user-select:none;cursor:pointer;background:#5b7ba3;transition:background .1s}
+.react-pad.wait{background:#b3543f}.react-pad.go{background:#2e9e5b}.react-pad.done{background:var(--navy2)}
+.react-pad small{display:block;font-size:15px;font-weight:400;opacity:.85;margin-top:8px}
+/* memory */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:0 auto}
+.mem-card{aspect-ratio:3/4;border-radius:14px;border:0;font-size:34px;font-weight:700;color:#fff;
+  background:linear-gradient(150deg,#1b4479,#12325e);display:grid;place-items:center;transition:transform .18s,background .18s;padding:0}
+.mem-card.open{background:var(--paper);color:var(--navy);border:2px solid var(--amber);transform:rotateY(0)}
+@media (prefers-color-scheme:dark){.mem-card.open{color:#a9c9ef}}
+.mem-card.matched{background:#dcefe2;color:var(--good);border:2px solid var(--good)}
+@media (prefers-color-scheme:dark){.mem-card.matched{background:#173a28}}
+/* snake */
+canvas.game{display:block;margin:0 auto;max-width:100%;border-radius:14px;background:#0d2749;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin-top:14px}
+.dpad button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font-size:20px}
+.dpad .blank{visibility:hidden}
+/* mines */
+.mine-grid{display:grid;gap:3px;max-width:420px;margin:0 auto}
+.mine-cell{aspect-ratio:1;border:0;border-radius:6px;background:#c9d6e6;font-weight:700;font-size:15px;padding:0;color:var(--navy2)}
+@media (prefers-color-scheme:dark){.mine-cell{background:#2a4a70;color:#dbe8f7}}
+.mine-cell.open{background:var(--paper);border:1px solid var(--line)}
+.mine-cell.boom{background:var(--bad);color:#fff}
+.mine-cell.flag{background:#f6d9ae}
+/* sudoku */
+.sudo{display:grid;grid-template-columns:repeat(9,1fr);gap:0;max-width:450px;margin:0 auto;border:3px solid var(--navy);border-radius:8px;overflow:hidden}
+.sudo button{aspect-ratio:1;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--card);font-size:clamp(16px,4.5vw,22px);font-weight:600;padding:0}
+.sudo button.given{color:var(--navy);background:var(--paper);font-weight:800}
+@media (prefers-color-scheme:dark){.sudo button.given{color:#a9c9ef}}
+.sudo button.sel{background:#fbe3c2}
+@media (prefers-color-scheme:dark){.sudo button.sel{background:#5a431f}}
+.sudo button.err{color:var(--bad)}
+.sudo button.br{border-right:3px solid var(--navy)} .sudo button.bb{border-bottom:3px solid var(--navy)}
+.pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pad button{width:48px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:20px;font-weight:700}
+.pad button.wide{width:auto;padding:0 16px;font-size:15px}
+/* typing */
+.type-text{font-size:19px;line-height:2;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;letter-spacing:1px}
+.type-text .ok{color:var(--good)} .type-text .no{color:var(--bad);background:rgba(192,57,43,.12);border-radius:3px}
+.type-text .cur{border-bottom:3px solid var(--amber)}
+textarea.type-in{width:100%;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);
+  padding:14px;font-size:17px;min-height:96px;resize:vertical;outline:none}
+textarea.type-in:focus{border-color:var(--amber)}
+/* color */
+.color-grid{display:grid;gap:8px;max-width:440px;margin:0 auto}
+.color-cell{aspect-ratio:1;border:0;border-radius:12px;padding:0}
+/* sliding */
+.slide-grid{display:grid;gap:8px;max-width:380px;margin:0 auto}
+.slide-cell{aspect-ratio:1;border:0;border-radius:14px;background:linear-gradient(150deg,#24538c,#12325e);
+  color:#fff;font-size:28px;font-weight:800;padding:0}
+.slide-cell.empty-cell{background:transparent;border:2px dashed var(--line)}
+/* fortune / cards */
+.fortune-card{max-width:420px;margin:0 auto;background:linear-gradient(170deg,#fff8ea,#fdeecb);color:#5a3d14;
+  border:2px solid #e3b96a;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.fortune-card{background:linear-gradient(170deg,#3a2c12,#2c210c);color:#f3ddae;border-color:#8a6a2c}}
+.fortune-card .level{font-size:15px;letter-spacing:6px;color:var(--amber2);font-weight:700}
+.fortune-card .verse{font-size:24px;font-weight:800;line-height:1.7;margin:14px 0}
+.fortune-card .explain{font-size:15px;text-align:left;line-height:1.8}
+.fortune-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.fortune-meta span{border:1px solid #e3b96a;border-radius:999px;padding:4px 12px;font-size:13px}
+.flip-wrap{max-width:440px;margin:0 auto;perspective:900px}
+.flip-card{position:relative;min-height:280px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center}
+.flip-front{background:linear-gradient(155deg,#1b4479,#0d2749);color:#fff}
+.flip-back{background:var(--paper);border:2px solid var(--amber);transform:rotateY(180deg)}
+.flip-back .q{font-size:22px;font-weight:700;line-height:1.6}
+.tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;background:#fbe3c2;color:#8a5410}
+@media (prefers-color-scheme:dark){.tag{background:#5a431f;color:#f4cf96}}
+/* wheel */
+.wheel-box{position:relative;max-width:380px;margin:0 auto}
+.wheel-box .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:2;
+  width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--amber)}
+.opts{display:flex;flex-direction:column;gap:8px;max-width:440px;margin:18px auto 0}
+.opts .row{display:flex;gap:8px}
+.opts input{flex:1;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px;min-height:46px;min-width:0}
+.opts .del{flex:none;width:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:18px}
+/* joke */
+.joke-card{max-width:560px;margin:0 auto;text-align:center;padding:10px 4px}
+.joke-card .body{font-size:21px;line-height:1.8;font-weight:600;min-height:110px;display:flex;align-items:center;justify-content:center}
+/* quiz */
+.quiz-q{font-size:20px;font-weight:700;margin:6px 0 16px}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;max-width:560px}
+.quiz-opts button{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:14px 16px;min-height:52px;font-size:16px}
+@media(hover:hover){.quiz-opts button:hover{border-color:var(--amber)}}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .3s}
+.result-box{max-width:560px;margin:0 auto;text-align:center}
+.result-box .rname{font-size:30px;font-weight:800;color:var(--navy);margin:10px 0}
+@media (prefers-color-scheme:dark){.result-box .rname{color:#a9c9ef}}
+.result-box p{text-align:left;line-height:1.85}
+.bars{margin:18px 0;text-align:left}
+.bars .bar-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.bars .bar-row span{width:86px;flex:none;text-align:right}
+.bars .track{flex:1;height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--amber)}
+/* meme */
+.meme-form{display:grid;gap:12px;max-width:560px;margin:18px auto 0}
+.meme-form label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.meme-form input[type=text]{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:11px 14px;min-height:48px;font-size:16px}
+.meme-form input[type=range]{width:100%;min-height:36px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:52px;height:52px;border-radius:14px;border:3px solid transparent;padding:0}
+.swatch.sel{border-color:var(--amber)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding:26px 0 34px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+footer img{width:34px;height:34px;border-radius:9px;object-fit:cover}
+footer .sp{flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <img src="data:image/jpeg;base64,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" alt="大学生成长实验室 Logo">
+  <div class="brand">大学生成长实验室<small>娱乐实验台 · play.dxsczsys.com</small></div>
+  <div class="sp"></div>
+  <a class="back" href="https://gurongshouzuo.github.io/dxsczsys-main/">← 回主站</a>
+</div></header>
+
+<div id="homeView">
+  <section class="hero"><div class="wrap">
+    <h1>课间十分钟，<em>来实验台放松一下</em></h1>
+    <p>八个小游戏、六个趣味互动，全部在网页里直接玩：不用下载、不用注册，点开就能开始，成绩当场出。题库、签文和段子都是实验室自己写的。</p>
+    <div class="stats">
+      <span class="stat"><b>8</b>个小游戏</span>
+      <span class="stat"><b>6</b>个趣味互动</span>
+      <span class="stat"><b>0</b>下载 · 打开即玩</span>
+    </div>
+  </div></section>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <label class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="搜游戏：比如 扫雷 / 转盘 / 运势" aria-label="搜索游戏">
+      </label>
+      <div class="tabs" role="tablist" aria-label="分类">
+        <button class="tab" role="tab" aria-selected="true" data-cat="all">全部</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="game">小游戏</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="fun">趣味互动</button>
+      </div>
+    </div>
+    <p class="section-note" id="countNote"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>没找到这个实验，换个关键词试试。</div>
+  </div>
+</div>
+
+<div id="playView"><div class="wrap">
+  <div class="play-head">
+    <button class="btn" id="backBtn">← 全部实验</button>
+    <h2 id="playTitle"></h2>
+  </div>
+  <p class="play-desc" id="playDesc"></p>
+  <div class="stage" id="stage"></div>
+</div></div>
+
+<footer><div class="wrap">
+  <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD79pKKKAF70lFFABRRRQAtFJS0AJS0lFAC0lFFABRRR3oAKKKKACiiigBaSijtQAUUUUAFFFLQAlFFFABS0lFABxRS9uaSgApe1JRQAUUUUAL0pKKKADtRRR70ALSUveigBKKKKACiiigAooooAKKKKACiiigBaSiigApaSigAo70UUAFFFFAC0lFFAB1ooooAKKO1LQAneiiigBaSiigAooooAKKKKACiiigAooooAKKKKACil71WvtQsdMs2u9Svbezt1+9NcSrGg+pYgUAWKKr2OoWGp2a3em3tteW7cCa3lWRD9CpIqxQAUUUUAFFLSUAFFFFABS0lFABRRRQAUd6KKACiiigAxRRRQAUUUUAFFFFABRRRQAUUUUAFFFHvQAgdGJVXViOoBzilr4G/a+8Dat4G+LcHj3w/d3tnp3iDmR7aZ4/Ku0HzcqeN64Ye4evPPBf7TPxj8F3MfleK59Zs0xustZ/0lWHoHPzr+DV69PKZVqSqUpJ3+R508xVOo4VI2sfp73r8tPjx8Std+JHxh1ifUryb+zLG7ltNPsSx8uCNHKg7em5sZJ6846AV9tfBb9pnwj8WJY9Eu4ToPiXbkWE8gaO5x1ML8bvXaQG+vWvC/jz+yh4zm+Imo+LPhvYRatpupzNdS6esqxzWsrHL7QxAdCxJGDkZxjvWmWqOFruOIVn0uRjXKvSUqOq6ni/wJ+JeufDb4w6Pc6bdz/2be3cVpf2IY+XPE7hSdvTcucg9eMdCa/U2vhn4D/sn+Mo/iJp3iv4kWEek6bpsy3UWntKsk11KpygYKSFQEAnJycYxzmvdPjR+014Q+E80miWkJ1/xLt5sIJAsdtkcGZ+dv+6AT9OtGZKOKrqOHV3bWwsC3QpOVbRdD3GkZ0QgM6qT0ycZr8xvGn7Tfxi8aXMol8UzaLZPkLZ6N/oyqPQuPnb8Wrvv2Q/BGr+OvjBL461+8vrzTfD/AM6PdTPIJbtx8gyxOdoy599tZ1MplSpOpVklb5mkMxVSooU43ufflFFFeQeiFFFFABRRRQAUUUvagBKKWkoAKKKWgBKKKKACiiigBe1JRRQAUUd6KACiiigAorP17Um0fwrqerpEsr2dpLciNjgMUQtgn3xXyn4a/bv0O4kjTxZ4EvrFGxmfTblbgL77GCH9TXRRwtWsm6avYxq4inSaU3a59J/EXwDofxM+Hd/4Q1+M/Z7pcxzIPnt5Rykqe4P5jI6GvzI+J/wk8ZfCbxRJpXibT3NqzEWupwqTb3S9irdm9VPI/Wv0r8B/Fz4efEq23+EPE1peXAXc9k5MVxGPeJsNj3GR711Oq6Rpeu6TNpetaba6jZTDbJbXUSyxuPdWGK6sJjamCk4SWnYwxGFhiUpRevc/He2urmzvYbyzuJbe4gdZYpomKvG4OQykdCCK/Tz9nf4qn4sfBq21W/dDrdg/2LUlXjdIoBEgHYOpB+u4dq81+KH7GPg7XrGfUvhzMfDuqgFlsZHL2cx/u4OWjz6gkD0rzv8AY+l1/wAC/tG+Jfhv4js5tPu7mxLS2kv8M0DAgjsQUkYgjgjBr0cZVo43DucPijr5nDhqdTC1lGW0j6O/aI+Kp+E/waudUsJEGt37/YtMVhnbIwJMhHcIoJ+u0d6/MK5ubm9vZr28nkuLmeRpZZpWLPI7HJZiepJ719XftkXGteMf2hvC/wAPNCtpr65hsVMFnFyXnnc5+nyxryegyeleifC39jHwfoVhb6n8R5G8Q6sQHexjcpZwn+7xhpCPUkA+lGDq0cFh1OfxS18wxNOpiqzjDaJ8g/DD4TeMfiz4oj0rwzYN9mVwLrU5VIt7Ve5Zu59FHJ/Wv02+HPgDQ/hl8OrDwhoCH7PbLulncAPcSn78r+5P5DA7Vv6VpGlaFpMWl6Lptpp1jCMR21pEsUafRVAFct48+Lfw8+G1r5ni/wATWllOV3JZofNuJPpEuWx7kAe9edi8bUxslCK07Hbh8LDCrmk9e52vauX174ieDvDHmHW9YNqI/vkW0smP++ENfNniX9u7QbZ5E8J+Bb+/Vc7Z9RuVtgffYoc/qK+q9B1F9Y8KaZq0kSxPeWkVy0anIQugbAPtmuerhalBKVaNk/68zeniIVW1TeqPN1/aZ+BTzmE/EOxRxwRJBOmPqSgxXdeG/G/g7xjAZvCvijSdYUDcRZ3KSMo91ByPxFcx8S/gl4A+KOiT22uaJbQakyEQatbRhLiBux3D7wz/AAtkGvzK1K08QfDr4lahp1vqM1jrOjXslsbuykMbK8bEblYc4OM/jXZhcFRxcWqbaku+v+Ry18VVw7XOk0+x+vVFeN/s0fFbUPit8Gxfa6yPrWmXBsb2VFCichQyy4HALK3IHGQa9krzatKVKbhLdHdTqKpFTjswo6GiisywooooAKWiigA7UlFFABRRRQAUUUUAFFFFABRR3ooAwvG3/JMvEf8A2C7n/wBFNX5BR/6pfoK/X3xt/wAky8R/9gu5/wDRTV+QEf8Aql+gr6PIvhn8jxM2+KPzLNpd3dhfRX1hdTWtzCweOeBzG6MOhVhyDX1Z8Gv2yNX0ie38P/FcyanpxIRNaiTNxAPWVR/rF/2h83+9XyZ3pSOK9fEYaniI8tRHnUa86LvBn7G6Tq2ma7ottq+jX9vfWF0glgubdw6SKe4Iri9e+Hdtd/H3wp8S7GBEvrGG50++deDLBJExjJ9SrgAezn0r4Q/Z8+Pmq/CLxVHp2pSzXfhG9lAvLTJY2xPHnxDsR/Eo+8PfBr9KbK8tNR0631CwuI7i1uI1mhmiOVkRhkMD3BBzXymLwtTBztfR31PoMPXhiY+aPIfDXg6C8/bN8ceO7yBXaw06x06ydhnYzxb5SPQ7do+jH1r1nVdV0zQ9FudX1m+gsbC1QyT3Nw4RI1Hck1VEGnaB/bWvXdzHbwzt9suppDtWNY4VQkn0Cx5r85f2hPj7qvxd8VSabpk01r4Qs5CLS0ztN0w/5byjuT/Cp+6PfJqsNhp42olskkr/ACFWrxwsG+rbPSPjL+2Tq+rXE+gfCgvpmnAmOTW5UxcTj1iU/wCrX/aPzf7tfKd3e3eoX8t7f3U91czMXknnkMjuT3LHkmoQKDX1WHw1PDx5aaPArV51nebGyf6pj7Gv1+8E/wDJMfDn/YLtv/RS1+QL/wCqb6Gv1+8E/wDJMvDv/YLtv/RS15GffDD5/oejlPxS+RqajqNlpGj3Wq6jcJb2dpC088znARFBLE/QCvyP8beIj4u+JWv+KShQanfzXaqeqq7kqD7gYr6Y/ax/aFt9eFx8LfBN6JtPR9ur6hC2VuGU/wCoQjqoIyx7kY6A585/Z0+AeofFnxWmr61by2/hCxlBuZyCv2xxz5EZ7/7TDoOOpFGW0lhKMsRW0v8Al/wRY6o8RUVGnrb+vwPqL9jjwZd+GP2fjrGoRGKfX7tr+NGGD5AUJGT9drN9GFfQtR28EFraRWttCkMEKCOONBhUUDAAHYAVJXgV6rrVJVH1PYo01TgoLoFFFFZGgUtJRQAUUUtACUUtJQAUUUUAFFFLQAlFFFABXJeLfHVp4f1aw8NabANV8Uann7DpUb4Owfenmbny4V7sRz0UEnFYHxv+MOk/B34dPrFwsd1q91uh0ywLY8+XHLN3CLwWP0HUiua/Zr8J6r/whc/xU8Z3D33i3xdi7muZhzDa/wDLGFB/CuPm2jjkDtXTChan7ae2y83/AJf8MYSq3n7OO/XyPSPEdveW3wi8QLqF79ru20u5aWVV2JuMLcIv8KjsMk+pJya/IxP9Uv0FfsN4ps7nUfAutafZx+ZcXNhPDEmQNztGwAyeByRX5kan+zt8bdGtvNvPhzq7qo5NoEucfhGzH9K9fJasIKak0r2PNzSnKTjyq+55kOtOPvU9/p2oaVfNZapYXVjcqcGG6iaJx/wFgDVY19EnfY8bYO9ffn7FHj248QfCbUfBmoTNLceH51+zs5yfs0uSq/RWVx9CBXwHX1Z+wnK4+LPimAN8jaQjkepEwA/ma87NaanhpN9NTty+bjXVup6j+2t4+uPD3wl0/wAG6dOYrjxBO32gqcH7NFgsv0ZmQfQEV8BV9Wft2yM3xX8KwlvlTSHYD3MxB/8AQRXynRlVNQw0WuuoZhNyrtPoLnFS2lrdX9/DZWNtNdXUziOKCBC7yMegVRyT9K9Z+Ef7Ofj74sTRX0Ft/Y3h8n5tXvUIVx38lODIffhfevoq58QfAL9lLTpNP8P2o8TeN9m2Vw6yXAbHSSXG2Bf9hRn2PWrrY6MJezprml2X6voRSwrkueb5Y9/8jhPhh+yVFZ6R/wAJv8ctRi0PRbdPPfSmnEbFf+niTOIx/sqdx6ZHSqnxy/apk17S38A/CgzaX4cjjFrJqagxzXUYG3y4h1jjxxn7zD0HXx34o/Gjx18WNUNz4m1LZYxMWt9KtcpbQfRf4m/2myfp0r7Y+Bf7NngDwV4f0nxbewf2/r9zbxXaXd8gMdqXQMBFHyARn7xyfTHSuHENUbVsW+aXRLZHXRTq3pYfRdX1Z4F8DP2Stc8ZS23iX4iQ3Gi+HuJI7Agx3V6O2R1iQ+p+Y9gOtfeOkaRpegaHa6NothBYafaRiKC2t0CpGo7AVdorw8VjKmJlee3Y9XD4aFBWjv3CiiiuU6AooooAKPajvRQAUUUtACUtJRQAUUUUAHeiiigAopabIgkiaMkgMpGR2zQB+W37QXxHuviX8b9Y1Tz3bTLKR7DTos8JDGSNwHq7ZY/UelfpV4FvdP1H4XeHb7SWRrGbTLdoNnQJ5a4H4dPwr8p/HXhfVfBPxH1jwtrMDxXllcuh3jHmJklHHqrLgg+9evfAn9p7W/hPZJ4Z1yyk1rwxvLRxI+2ezJOT5RPBUnnYcc9COa+px2CdahBUPs/ijwMJivZ1ZOr1P0ao968h8OftP/BLxHapKnjW20yRusGqo1s6n3LDafwJrr4/it8MJYfNj+InhdkxnI1SH/4qvnJYerF2lF/ce3GtTlqpI1vEfhHwv4v0ttP8UaBp2r2zAjZeQLJt/wB0kZU+4wa+V/ip+xPp88E+r/Ci/a0nUFv7Fv5C0T+0Up5U+zZHuK+gNQ+Onwd0xC138SvDYx2ivFlP5Jk1wms/tgfB6xuvsWiT614lu2OEg0rT3Jc+xfbn8M11YV4uk70k/u0Oev8AV5q1Rr9T88tb0LWfDWvXOi+INMudN1G2bZNbXKbXQ/1B7EcHtX0v+wnn/hcXicn/AKAy/wDo9a918afDrSP2mPg7FreoeE9U8HeKIQ4sJNVg8uePHIWTH34X468gkkdOfGv2L9F1Tw5+0J410LW7OSz1Gx0z7PPBIOUZZ1B+o7g9wQa9etjFiMLUTVpLdfM82nhnRxEGtU9mVP25rea6+NHhS3t4pJZpdJMcccalmdjOwCgDkkntWx8LP2a/CngDwiPib+0Bc2ltHABNFpFy/wC6h7r5wH+skPaIZHY5PA+iPiFo/gLw14tHxv8AHEqt/wAI/pptrNJFDCJy7NuQfxSsWCL6c+uR8G/EL4g/Eb9o74mx22n6XfXcKORpmhWKmRbdM43tjguR952wO3ArHCTqV6MaUHyxXxP9Ea4iEKVV1JK8nsv1Z3fxh/a28ReK45fDXw4Sbwz4eQeV9pjwl3cIOMAjiFMfwrzjv2r5qdiXLOxLMckk5LE/zNfXvw5/Ye1K7WHUfibrwsIz8x0rSiHl+jzEFR9FDfWvp3wd8EfhZ4Dij/4R7wZpqXCAf6Zcx/aJyfXzHyR+GK1/tDC4SPJRV/67mf1PEYh81R2/rsfmLpfgHx1r8BfQ/Bmv6irDhrawldT/AMCC4r9YPCEE9r8PNBtrmF4Z4tOt45InGGRhEoKkdiDxWyMAYAwB0AoPWvJx2YPFWTjax6OFwaw92ne4UUUV552BRRR3oAKKKKADvRRRQAUUUUAFFFFABRRR3oAKDRRQAUUUUAcD8Svgz4A+K9gkXi3R993CpWDUbZvKuYR6Bx1H+ywI9q+cta/YNQ3Dv4d+IrpETlYtRsAzKPTejjP/AHzX2XRXVRx1eirQloc9XC0qrvKOp8Lr+wh4wMmH8faGE9Rayk/lmt7S/wBguDeG1z4juy90stNCn/vp3P8AKvsqit3muJf2vwRksvoL7P4s+ffDv7GvwY0R0l1G01bXpF6i/vCqH/gMQT9c17H4b8DeDfB9uIPC3hfStIXGN1pbJGxHuwGT+JrforkqYirV+OTZ0Qo06fwxSCuNg8A2Vl8d7n4jWQWOe/0f+zb1Bx5jJKrRv9du5T7Ba7Kis4ycb26luKe58wfF3wh4q/aG+NKeAtOvJNM8C+GHU6rqQGfPvWUMY4x0d0RgPRSzE9gfc/APw28HfDPw0uieD9HisosDzrg/NPcN/ekk6sf0HYCumtrS2s4mjtII4UZ2lYIuMsxLMx9ySSTU3StqmIlOCprSK6fqzOFGMZOb1bCiiiuc2CiiloASiiigA60UUUAFFFFABRRRQAUYoooAKKPpRQAUUvaigBKWvHPhN8f9O+KnxJ8T+Dbbw1d6Zc6A8gkuJJ1kjmCzGIYAAIJIzjH417FTatuCdworlPiP45t/hv8AD268Y32lXmo2Fi8ZvEs9pkiiZwrSAEjdt3AkZHGfSuWPx58Jr8TfCPhkxyyad4wsBd6JrUR3QzvkgwupAKN93B55bBwaEmxXPVKK8p0H45aX4j/aO134TaX4c1O7OjqPtGtWxV7aJ9oLJJ0KYY7R1yQeBivULy7gsNOuL66bZBbxtLIx7KoyT+QNFh3JqK8VT9pfwZq/wC8R/FDwlY3+pwaD5YurC6jNq+5mUbQ5DKThs/KT2zjNdz8K/iBb/FH4UaX45tNMm02HUPM2200gkZNkjIfmHByVNDTQro7GlpMUisrrlGDDpkHNIYtHevIvFPxyXwx+094d+D8nhiS6bXIEmi1JboIItxkBzGV5A8o9D3rf8FfFXTvF3xE8T+BJ9Hv9I8QeHZF+029yA0c0T/clikH3lYYOCARkU7MV0d9RXGfFf4gxfC74S6p44m0t9TSw8rNokoiL75FThiDjG7PTtVr4eeN7X4gfCnR/HMNm+m2+pW5uRBPIGMQBI5Ycfw5otpcdzqaK8m8GftF/Dfx58YNS+HmgX1xNf2mfIuvKzb3u0fvPKcZ+76nAbtmvTdS1bTNHt4p9Vv4LOKWZLdJJ3CK0jnCrk9yeBQ00K5corzz4sfFFPhv8Mbvxnp1hZa9HYOjXdml8sMnkltrOhw24gkHHpk54ra8GfEDw/wCNfh9pHiy0nWxg1O2W5S2vJFSWIHswz/8Ar60Wdrhc6misRvFWlT+Ep/EOhM3iK1iLKE0ZkuHlZW2sqfMFJBzkZ7GvPdU/aA0jRPH3hbwrrHgfxdplx4iuzZ20t7axoA3ABwsjFhllBx0BzRZsLnr1JXkHxj/aD8P/AAc8UeHdD1LRb7V7nVw7tFYuokt41IAfa2NwJJ7j7pr1u2niu7OK7t5FkhmRZEdGDBlIyCCOCMHqKLBckorJn8U+G7XWZ9Ju9e063vrdEklt5rhY3RXztbDEcHa35GvL/H/7Qek/D/4r+FvDN3ptvqekeIHEEeq6ffI7Ws29VIkix9350Od3TdxxQk2Ddj2aisO78aeD7Cxmvb3xVosFvAhkllkvYwqKOpJ3Vr2t1bX1jDe2VxFcW06CWKaJgySKRkMpHBBBzmkMlpaQ9KO9AC0lFFAEF7NPbabcXFrZveTxxs8dtGyq0rAZCgsQAT0ySBXEDxz45xn/AIU34gHsdS0//wCP131eX/tBfE6y+FnwL1jW3uFTU7qJrLTIs/M9w6kBgPRBlz7L7imtdBM+T/2VfF2oWf7R3xBvNK8K32t3mqCWZbO2ubeJol+1Mxy0rqrY3gfKT69K+rp/G/xgk8b6Rb2Pwami8Pu5TUrq81e1+0RgkANEiSEEL1IJyegx3+a/Bfwx8YfB79kzT/i/p9kyeLbHVU8QXNpKCGfTTGYngkHUZjcyH0+or6w+F/xV8I/FrwVD4i8K36ucAXNlIQJ7STuki9vY9D1FXPe5Mex5J8RNM+I/jX9oXWdN1PRfEun/AA40zQJLWWTSFimfWWmKMURJFZWOeMYyAh5G7FZcugeHtPs9IvZtO+MltD4YiZtOmfQrFRp8e3DGMmH5RtHJ9s17rrOo/E+DXJ4tB8KeGb3TwR5M93rMsErjAzuRbdwOcj7xr5d/an8U/FRfEfgTw3rFvYaPp+s3T21xp2mavLNBqSGWAGO4zCm1eccBuGb6EjroD01IvCFlJ4++Dur2f7Nnijx1p2oTa0sd7Nq7QW8bK7F5LqS4SLfISFxtVy4LAEYNe0/GfVPFPhj9l5PB/wBvfxJ431+FNAtZbeERPeTyriSQICdoEe8k9B1OK07mD42ad4JfQfAvgn4eeHHji8uzddUmkgtueohW2QHv3HPXNdvpmlavqfhixvfFFvp1h4rSykt3vdM/frau4wzQNKvQlVbBXsAcgcpsaR8v+OvgdefCb9hDxDpqeOdYcR2sd1f6dHHb/ZJrh5Yg/PleZtBwB8+flH0ro/2avAms+If2TPD0kPxK8V6LbXUdyn2PTfsqJCPPkU7GaFnBPJzuyCeMVo/tG+D/ABPp37L3i29v/id4g1e2htYzJY3NrZJHNmaMYYxwqw654I6Vjfs9/DzXPGH7Hmh2qfFDxPoun30dzE1npaW0flL9okBCSmIyDOCSd2eTiqv7pNtT6A+HvgiP4e+C4vDNv4h1vW7aBy0M2sTLNLGp/gDBRlQckZzjPpivjf4Sav4Oh+OPxcj+IOva/a6dbatNNaxafd38aIftE/mMwtjgcBfvfh3r7Y8KaFP4Z8H2OhXGu6jrbWcflC/1JlaeVQeN7KAGIGBnGTjnJ5r4p+EviPQNE8F/tBeNNX1W10+HW7m9stO8+QL9qlCztsjz95v30fA55pR6jfQzvGcnw8179pX4PeKvBepaxdeGdZn+wzz3OpXRuI5Vn2OnmSOZIyBMvCsBzkda948If8KRvP2r7/wno2leJpfGnhyPcNUn1G7uYSgVS6GRpW4BcKVcYJ9a+cNc8MCw/wCCcnw78ax3Udjqmj67Nd2iyMA0wlncYQdyDGj49FJr3L9kzStH0X4XX/xb17WYNQ1/xnqoiuJY23PE7zlFgI7OXcuw9CvYVUthLc0v2r/iB4Vvf2dPF/hK2vro6skkETQtYXCpuW4jLDzTGE6A87sHtXl3g7WYPGf7N3g7wH4j+Ik3g3wuloLe6tdK027nvtVO5iYjN5XlohGflTeTg5OOB7x+1wcfsgeLARkYts/+BMdcZ4a0e417/gnd4PtNG1WGw8SW1pDqGhO0yxu97DMzxImT8xbBTHfdUrYb3Nfw94z+BHwS8CNF8PfDOu3zs6JLHp+iXcl5c5OC8kksa5AGTjOOwHNaPxs8Fat8X9C8GarYeIbaw8CWVwutazb3drKJ7iJMOuIthJIXzAUYDls84xWn8Dv2hPDPxa0SLTryWLR/GNsmy/0Wdtjl14ZogeWXIPHVeh9T6H4m/wCE6D23/CGr4dK4b7R/bDTA5427PLH1zn2papj3R8wXMWgzeM9dt9A+HPgPxT4GvdDvdU0nxRpWjQ7dLlihdhBcMAUZgwUAEBiGUkHmp/2avDej/Fn9mzWdW17wj4Ol8QfariwtL06JbxLFiFNjMsaDOGcnis34gaD4h/Z2+DPxB1dJfCcEXjO4dJLOCe5Z1kmVlK2yFQoCq7tzngDJ4Ap/7Out+JPhz8LtI8DHXPA2japqu7VoLDxI11bXMiTY2EHaEfKqvCknnBwc1XTQnrqeop8MPDvwF/Y+8aaToNzdXUv9j3c91e3LkG4mMDLuCZ2oOgAHtkk8188eHdQt4tY/ZfGs3srraWt/qcsspaV8eazKO5J/dgADk8ACvpPXr3VvCP7PviWf9o650vxTozuElOhWUikwyuAEdCR91ioDAg4xk5GT82fFWx8Eat4R+G+oeBPhRc+DLTUfEdta2V5eIsN3ewjqQoZnCZZSGZsk8j1oj5gz1bQLGK7/AGhNa+MPxY8LeKDqiR/ZtB0ODQrq8SwtChCs7xxlDMys2VB+QuwPPSr8DdR+Nnh34l2/hLTPCeqP8M715rmy/wCEmge0uNFgVuYN2CSVLAKhyrDBUqA2Mn4gfG3xb4W1rxZpNtc3V1q/gPxVa3dscswvtMu8q1tKB94r5qqCefuHqua7f4IX3ibx1+1D8TvHj6xq8fhW0ul0qy0553+zyzoiqzeXnblAnbvJ7UPYfUtz/BHxJbfF3xt8TvELeDPF0uqMkVjZ+IIWS3sbJMnLMY32uoCjgYI3EnnFcR8O/Et/8UPE99YeFP2cfhvLolpI8f8Awkc8Hl2MxUkDyybfc+ewAOAcnFen/tJ+HPD/AIu8J6PoWufEi+8FrJcSOZLaKWVbyLZtkidEIBHzKfm9+DmvlPxXJ4Y+Hnjvwf4Z0T4p+MfFXh28YRXxGrXGnJZL5qKPLVFHAUscD0ojqhPRnt2mfDvTPi/f+J/B2pWnwx0WzjkiiurXw5pph1jTTHIpdCZYUIEmMeZjAB+XOa+lfC3hjRfBfg7T/C3h20+yaZp8Qht4S7OVHXksSSSST+NfMNvpHwI0b9pHwH4r8G+M9dt75Xls7hI4bu9F8zJtT7TcSklBk7ecg/L93Ga+tamRUULSUdqO1QUFFLSUAV76a6t9MmmsbP7ZcqhMdv5gj8xuwLHhR7/oa8js/gnP4p+J0HxF+L+pW+vajZn/AIlWhWyn+zdLGc5AbmaTIBLsACR93gY9kopp2Fa5HPBDdWkttcwpNBKpjkikXcrqRggg9QRxivmPw1+yDb+Ef2kf+Ey8O+LdQ0vwsqNPHp9hcPBcpKWGIC44aDqeeeAvvX1BRQpNbA0mIwyhXJXIxkdRXyz8RP2f/it4/wD2lPDuqap4wiv/AAVotxFe2894IkuYfnV5IQkSKHJMagO2OD7c/U9FCdgauLXO+J7XxvcNbf8ACH6zomnBQ3njVLCS639Nu3ZKm3vnOc5HSuipMGkM8b8ffDj4s/ET4b6p4L1jxz4TgstSjWKaW10OdZFAdW+Um5IzlR2qL4d/C/4qfDP4cad4J0Hxz4Un0+wEnlSXehztI2+RnO4rcgdWPavaqSq5nsKx5ZoXhb4y6F4a8VrrHj/TfFWoajHI+lxtYfYlsZnBUAMHb90uQduCflOCc0aF8BvA2lfs+Wnwq1bTF1vTYytzdGVmia8ut29pSykFSWHrwuByK9TopczCx45pvwI0nVvEGn6x4/t9PvLLSIDa6H4WtEP9maVFjGdpwZ5SOrsAPReAa8et/wBlDx/4H+Ouj6r8OfE9rJ4Mi1qHVZNP1C4kU25QngxgFZSEZlVuDyM+tfYlLTU2LlR5h+0B8Odc+KnwM1Lwh4e1RLG+mlhmQSttinCOCY5DgkL3yO6jtmsP4J/s4eF/hJZW+o3ty/iHxMsfl/2ndAlLVT1S2Qk+Wvv94+w4r2qilzO1h2V7nzb8W/2RtB8e/Eq18b+F9bk8MahNdpLqgt1IEy7hvliI5jmx36E8nByT7XfR+IPDXhKz0nwdpD65cxRCGObV9TKhcDhppWDyOfopPHauopMUcze4WPCLT9n2+8YfEe28ffHDxLF4ov7M5sNBsojDpdlznARiWl6DJbGcDIPAHZ/GP4QeHPjD8OZ/D2rQRQ30Ss+m6gE+ezmxwR/sHADL3HuAR6JRRzPcLI8p+CHgDxX4Y+AFp4K+KdxZa5dQTOqxu/2qNbcMDFGS4+bBGRkcDA7VxnjP4M/E3xx+054b1zWvEtlc+BvDk41KwSaNEnE3B8orGo3DcifMSPlyOTyfominzO9wseW2/hH4l2Wualrmnr8NLTVdTCC8v4tIuRLPsGELt52W29s1k/Dz4afFPwEnh/SLbxf4XGgWLyvqNpDpkvnam8rbpJnlaQlZNxJGOOcEEYx7RRSuFjitUvPi3HrNymi6D4Nm08ORBLd6pcRSsnYsqwMAfYE14v8AFf4LfGL4p/Enwj4sul8F6afDkolS2j1C5kFwRKkmCxgG37mO/Wvp2ihStsDVzzTU7n4/3GlXMGlaN8PrK7eMrDcy6ndTCJj0Yp9nG7HpkV2/hw+IT4Vsf+ErTTl1oRAXf9mszW5cd0LgNg9cEcZxz1rUoouFg7UdKKKQwooooAKoapZ6ldpGNO1h9OKklysCS7/QfMOKv0UAc9/Y3ib/AKHOf/wBh/wo/sbxLj/kc5//AAAh/wAK6GigBkSuluiSyGV1UBpCANx7nA6ZrkdGs9btvipq880GoS6bcIXW5upcLEfkCxxKJSrIfnOTGjKQQS26uxooA5rw3oU2l+IvEN3N9r8q4u1Np513JMoi8mPO1WYhf3nmdh+WKzfBkHipNRto9dt76GKx0xbOaS5nVxdXAkyZU2scjaPvNg/MBjrjt6KdwPPfB+neJbbxMkl3batbQqLv7fLfXfnRXTNNmDyk3tt2rnkBRggYPa34S0/XLXx3r9xrEF6YprmVrWaR2aPyi4KBf3zDp2ESkc8nv29FFxWPPdA0rx1ZeOLZtRuJ7rR3n1G4ZpbgFoN8x8mIrn5oymGTunzKeMVuaVoU1p8Rdb1eT7Z9nnihFv5l5I8e47jLtjLFV52dh7d66aii4WKWtR6jN4c1CHR5kh1F7aRbWV/upKVOwnrwGxXM+B4NYttQ1FLrSNRsdPMcJjbUrtp53mAYS5zLIMfdO5duc9OM12dHekM4H4caL4t0mW8bxNNK3nW8LIpuHmXfuk3lt7sRJyoO3CEBcc5wzwrpvia28Q2L3tvq0M0cUq6xd3l4Jbe9kONhhTedvzZYYVNq/KRk8eg0e9O4rHl/iDR/iQ3iPUDoVzOLBJcWhN0B5q3ShJWYE8fZ2HmKO4bArqPFPh6XU7PRoLZr9/st5CJWivZISYOj7yrDfwB1ya6iii4WOM8aad4xvLk/8IrepbINIvImMil90zeX5QUCRNr8PhzkDn1rrbRZF0+BZ8+YI1D5OTnAzU1FIZz1tLq0HxH1GKexv5NNubeA29yGUwRMok3gjduUnK9F54rK8jxufi1/bHkgeH/+QebX7Vz5ezf9p8vG3PmfLndnb2rtqKAPOZdM8YD45jUoUvjo5uEJbziIfI+ylWBHm4/1uDt8rJPO4CvRJA7QuscnluQQr4ztPrinUU7gc9/Y3ib/AKHOb/wAh/wo/sXxN/0Ok3/gBD/hXQ0tIDP0uz1KzWUajrL6kWI2FoEi2ev3Rzn3rQpKKACilpKADtRRRQAd6KKKACiiigBe9JRRQAdulFFFABRRRQAUtJRQAUUUUAFFFFABRRR3oAKKKKACiiigAooooAKKKM0AFFFFABRRRQAtJRS0AJR2oooAKKKKACijFFABRRRQAUUUUAFFFFABR9KKKACiiigA7UUdqKAD2oo5ooAKKKKADtRRRQAUUUUAFFFFABS0lFABRRRQAUUUUAFFHSjtQAUUUUAFFHeigAooooAKKKKACiiigAooo70AKKKSigAooooAKKKKACiiigApaSigAoooxQAUUdqKAP/Z" alt="">
+  <div>大学生成长实验室 · 娱乐实验台<br>规划子域名 play.dxsczsys.com · 内容均为实验室原创</div>
+  <div class="sp"></div>
+  <a href="https://gurongshouzuo.github.io/dxsczsys-main/" style="padding:8px 4px">回实验室主站 →</a>
+</div></footer>
+
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fmtTime(s){var m=Math.floor(s/60),r=s%60;return (m?m+" 分 ":"")+r+" 秒"}
+var timers=[];
+function every(ms,fn){var id=setInterval(fn,ms);timers.push(id);return id}
+function after(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){timers.forEach(function(id){clearInterval(id);clearTimeout(id)});timers=[]}
+function hud(items){return '<div class="hud">'+items.map(function(i){return i==="<sp>"?'<div class="sp"></div>':'<span class="pill">'+i+'</span>'}).join("")+"</div>"}
+
+/* ---------- 目录 ---------- */
+var ICONS={
+ reaction:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>',
+ memory:'<rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><path d="M7 12h.01M17 12h.01"/>',
+ snake:'<path d="M4 18h9a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h9"/><circle cx="19" cy="4" r="1.6"/>',
+ mine:'<circle cx="11" cy="13" r="6"/><path d="M11 4v3M4 13H2M20 13h-2M6 6l2 2M16 6l-2 2M15 8l3-3"/>',
+ sudoku:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+ typing:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ color:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>',
+ slide:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 14v5M14 16.5h5"/>',
+ fortune:'<path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6M12 4V2"/>',
+ truth:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M9 11h.01M13 11h.01M17 11h.01"/>',
+ wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 4.5M12 12 5.5 16.5M12 12V3"/>',
+ joke:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1.5M12 17h.01"/>',
+ meme:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M9 15h6"/>'
+};
+var GAMES=[
+ {id:"reaction",cat:"game",title:"反应速度测试",desc:"等它变绿，立刻点下去。测测你的手速在哪个段位。",color:"#c9741d",kw:"反应 手速 点击 速度"},
+ {id:"memory",cat:"game",title:"记忆翻牌",desc:"16 张牌 8 对图案，翻开记住位置，步数越少越厉害。",color:"#24538c",kw:"记忆 翻牌 配对 记性"},
+ {id:"snake",cat:"game",title:"贪吃蛇",desc:"经典贪吃蛇，吃果子变长，别撞墙也别咬到自己。",color:"#2e8b57",kw:"贪吃蛇 snake 经典"},
+ {id:"mine",cat:"game",title:"扫雷",desc:"9×9 雷区藏着 10 颗雷，靠数字推理把它们全标出来。",color:"#7a4a8c",kw:"扫雷 地雷 推理"},
+ {id:"sudoku",cat:"game",title:"数独",desc:"每行每列每宫 1–9 不重复，三档难度，带纠错提示。",color:"#12325e",kw:"数独 数字 逻辑 sudoku"},
+ {id:"typing",cat:"game",title:"打字速度测试",desc:"照着句子打一遍，立刻算出字速和准确率。",color:"#0f766e",kw:"打字 键盘 字速 输入"},
+ {id:"color",cat:"game",title:"颜色辨别挑战",desc:"一堆色块里找出颜色不一样的那块，越往后越难分辨。",color:"#c2437a",kw:"颜色 色觉 眼力 找不同"},
+ {id:"slide",cat:"game",title:"数字华容道",desc:"滑动数字块排回顺序，3×3 热身，4×4 才是真挑战。",color:"#8c5a1d",kw:"华容道 数字 滑动 拼图"},
+ {id:"fortune",cat:"fun",title:"今日运势抽签",desc:"实验室原创签文，抽一支看看今天宜做什么、忌什么。",color:"#b3543f",kw:"运势 抽签 签文 今日"},
+ {id:"truth",cat:"fun",title:"真心话大冒险",desc:"原创题库，聚会冷场时抽一张，轮流作答或挑战。",color:"#24538c",kw:"真心话 大冒险 聚会 卡牌"},
+ {id:"wheel",cat:"fun",title:"决策转盘",desc:"吃什么、谁先讲、去哪玩——把选项填进去，转盘替你决定。",color:"#c9741d",kw:"转盘 决策 抽奖 选择 纠结"},
+ {id:"joke",cat:"fun",title:"随机笑话 · 冷知识",desc:"实验室自己写的段子和冷知识，一条一条慢慢刷。",color:"#2e8b57",kw:"笑话 冷知识 段子 有趣"},
+ {id:"quiz",cat:"fun",title:"性格小测试",desc:"学习风格、社交能量两套原创题目，看看你是哪一型。",color:"#7a4a8c",kw:"性格 测试 学习风格 社交 心理"},
+ {id:"meme",cat:"fun",title:"表情包文字生成器",desc:"选底图、写两行字，生成专属表情包图片下载保存。",color:"#0f766e",kw:"表情包 生成 文字 图片"}
+];
+var curCat="all",curQuery="";
+function renderGrid(){
+  var grid=$("#grid");grid.innerHTML="";
+  var list=GAMES.filter(function(g){
+    return (curCat==="all"||g.cat===curCat)&&
+      (!curQuery||(g.title+g.desc+g.kw).toLowerCase().indexOf(curQuery)>=0);
+  });
+  $("#countNote").textContent=list.length?("共 "+list.length+" 个实验，点开即玩"):"";
+  $("#empty").hidden=list.length>0;
+  list.forEach(function(g){
+    var c=el("button","card");
+    c.innerHTML='<span class="tile" style="background:'+g.color+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[g.id]+"</svg></span>"+
+      "<h3>"+g.title+"</h3><p>"+g.desc+'</p><span class="go">'+(g.cat==="game"?"开始游戏":"开始互动")+" →</span>";
+    c.onclick=function(){openGame(g)};
+    grid.appendChild(c);
+  });
+}
+$$(".tab").forEach(function(t){t.onclick=function(){
+  $$(".tab").forEach(function(x){x.setAttribute("aria-selected","false")});
+  t.setAttribute("aria-selected","true");curCat=t.dataset.cat;renderGrid();
+}});
+$("#searchInput").addEventListener("input",function(e){curQuery=e.target.value.trim().toLowerCase();renderGrid()});
+function openGame(g){
+  clearTimers();
+  $("#homeView").classList.add("off");
+  $("#playView").classList.add("on");
+  $("#playTitle").textContent=g.title;
+  $("#playDesc").textContent=g.desc;
+  var stage=$("#stage");stage.innerHTML="";
+  INIT[g.id](stage);
+  window.scrollTo(0,0);
+}
+$("#backBtn").onclick=function(){
+  clearTimers();
+  $("#playView").classList.remove("on");
+  $("#homeView").classList.remove("off");
+  window.scrollTo(0,0);
+};
+var INIT={};
+
+/* ---------- 1 反应速度 ---------- */
+INIT.reaction=function(stage){
+  var best=null,rounds=[],state="idle",t0=0,timer=null;
+  stage.innerHTML=hud(['最佳 <b id="rBest">—</b>','本轮平均 <b id="rAvg">—</b>','已测 <b id="rN">0</b> 次'])+
+    '<div class="react-pad" id="rPad" role="button" tabindex="0"><div>点击开始<small>等方块变绿后，立刻再点一次</small></div></div>'+
+    '<p class="msg" id="rMsg"></p><div class="center"><button class="btn" id="rReset">清空记录</button></div>';
+  var pad=$("#rPad",stage),msg=$("#rMsg",stage);
+  function setPad(cls,main,sub){pad.className="react-pad "+cls;pad.innerHTML="<div>"+main+(sub?"<small>"+sub+"</small>":"")+"</div>"}
+  function level(ms){return ms<180?"闪电手，电竞选手的反应":ms<230?"很快，明显快于大多数人":ms<290?"正常水平，状态不错":ms<360?"稍慢，可能是有点困了":"慢慢来，喝口水再试一次"}
+  pad.onclick=function(){
+    if(state==="idle"||state==="done"){
+      state="wait";setPad("wait","等它变绿…","提前点会判犯规哦");msg.textContent="";
+      timer=after(1200+Math.random()*2800,function(){state="go";t0=performance.now();setPad("go","点！","")});
+    }else if(state==="wait"){
+      clearTimeout(timer);state="idle";setPad("","太心急啦","点击重新开始");msg.textContent="还没变绿就点了，这次不算。";msg.className="msg bad";
+    }else if(state==="go"){
+      var ms=Math.round(performance.now()-t0);state="done";
+      rounds.push(ms);if(best===null||ms<best)best=ms;
+      var avg=Math.round(rounds.reduce(function(a,b){return a+b},0)/rounds.length);
+      $("#rBest",stage).textContent=best+" ms";$("#rAvg",stage).textContent=avg+" ms";$("#rN",stage).textContent=rounds.length;
+      setPad("done",ms+" 毫秒","点击再测一次");
+      msg.textContent=level(ms)+"。多测几次，平均值更准。";msg.className="msg good";
+    }
+  };
+  $("#rReset",stage).onclick=function(){best=null;rounds=[];state="idle";
+    $("#rBest",stage).textContent="—";$("#rAvg",stage).textContent="—";$("#rN",stage).textContent="0";
+    setPad("","点击开始","等方块变绿后，立刻再点一次");msg.textContent=""};
+};
+
+/* ---------- 2 记忆翻牌 ---------- */
+INIT.memory=function(stage){
+  var SYMS=["猫","茶","山","月","星","书","风","花"];
+  var moves=0,matched=0,first=null,lock=false,sec=0,started=false;
+  stage.innerHTML=hud(['步数 <b id="mMoves">0</b>','配对 <b id="mPairs">0 / 8</b>','用时 <b id="mTime">0 秒</b>','<sp>','<button class="btn" id="mAgain">重新洗牌</button>'])+
+    '<div class="mem-grid" id="mGrid"></div><p class="msg" id="mMsg">点开两张牌，图案相同就配对成功。</p>';
+  function deal(){
+    moves=0;matched=0;first=null;lock=false;sec=0;started=false;clearTimers();
+    $("#mMoves",stage).textContent="0";$("#mPairs",stage).textContent="0 / 8";$("#mTime",stage).textContent="0 秒";
+    $("#mMsg",stage).textContent="点开两张牌，图案相同就配对成功。";$("#mMsg",stage).className="msg";
+    var deck=shuffle(SYMS.concat(SYMS)),grid=$("#mGrid",stage);grid.innerHTML="";
+    deck.forEach(function(sym){
+      var b=el("button","mem-card","？");b.dataset.sym=sym;b.setAttribute("aria-label","翻牌");
+      b.onclick=function(){
+        if(lock||b.classList.contains("open")||b.classList.contains("matched"))return;
+        if(!started){started=true;every(1000,function(){sec++;$("#mTime",stage).textContent=fmtTime(sec)})}
+        b.classList.add("open");b.textContent=sym;
+        if(!first){first=b;return}
+        moves++;$("#mMoves",stage).textContent=moves;
+        if(first.dataset.sym===sym){
+          first.classList.add("matched");b.classList.add("matched");first=null;matched++;
+          $("#mPairs",stage).textContent=matched+" / 8";
+          if(matched===8){clearTimers();
+            var m=$("#mMsg",stage);m.className="msg good";
+            m.textContent="全部配对！用了 "+moves+" 步、"+fmtTime(sec)+"。"+(moves<=12?"记性惊人，几乎没翻错。":moves<=18?"很稳，记忆力在线。":"完成了，再来一局刷步数吧。");
+          }
+        }else{
+          lock=true;var a=first;first=null;
+          after(750,function(){a.classList.remove("open");b.classList.remove("open");a.textContent="？";b.textContent="？";lock=false});
+        }
+      };
+      grid.appendChild(b);
+    });
+  }
+  $("#mAgain",stage).onclick=deal;deal();
+};
+
+/* ---------- 3 贪吃蛇 ---------- */
+INIT.snake=function(stage){
+  stage.innerHTML=hud(['得分 <b id="sScore">0</b>','长度 <b id="sLen">3</b>','<sp>',
+    '<button class="btn primary" id="sStart">开始</button>','<button class="btn" id="sPause">暂停</button>'])+
+    '<canvas class="game" id="sCv" width="420" height="420" aria-label="贪吃蛇画布"></canvas>'+
+    '<p class="msg" id="sMsg">方向键 / WASD / 滑动 / 下方按钮控制，吃到橙色果子得 10 分。</p>'+
+    '<div class="dpad"><span class="blank"></span><button data-d="up" aria-label="上">↑</button><span class="blank"></span>'+
+    '<button data-d="left" aria-label="左">←</button><button data-d="down" aria-label="下">↓</button><button data-d="right" aria-label="右">→</button></div>';
+  var cv=$("#sCv",stage),ctx=cv.getContext("2d"),N=21,CELL=20;
+  var snake,dir,nextDir,food,score,running=false,paused=false,speed;
+  function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+    while(snake.some(function(s){return s.x===food.x&&s.y===food.y}))}
+  function reset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir=dir;score=0;speed=170;placeFood();draw();sync()}
+  function sync(){$("#sScore",stage).textContent=score;$("#sLen",stage).textContent=snake.length}
+  function draw(){
+    ctx.fillStyle="#0d2749";ctx.fillRect(0,0,420,420);
+    ctx.strokeStyle="rgba(255,255,255,.05)";ctx.lineWidth=1;
+    for(var i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*CELL,0);ctx.lineTo(i*CELL,420);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,i*CELL);ctx.lineTo(420,i*CELL);ctx.stroke()}
+    ctx.fillStyle="#e8963c";ctx.beginPath();
+    ctx.arc(food.x*CELL+10,food.y*CELL+10,7,0,Math.PI*2);ctx.fill();
+    snake.forEach(function(s,i){
+      ctx.fillStyle=i===0?"#7fd08f":"#3fae62";
+      var p=i===0?1.5:2.5;
+      ctx.beginPath();ctx.roundRect(s.x*CELL+p,s.y*CELL+p,CELL-p*2,CELL-p*2,5);ctx.fill();
+    });
+  }
+  function step(){
+    if(!running||paused)return;
+    dir=nextDir;
+    var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(function(s){return s.x===head.x&&s.y===head.y})){
+      running=false;draw();
+      var m=$("#sMsg",stage);m.className="msg bad";
+      m.textContent="撞上了！本局得分 "+score+"，长度 "+snake.length+"。点「再来一局」重新开始。";
+      $("#sStart",stage).textContent="再来一局";return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){score+=10;placeFood();if(speed>80)speed-=4}
+    else snake.pop();
+    sync();draw();after(speed,step);
+  }
+  function setDir(d){
+    var map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},nd=map[d];
+    if(nd&&(nd.x!==-dir.x||nd.y!==-dir.y))nextDir=nd;
+  }
+  $("#sStart",stage).onclick=function(){
+    if(running&&!paused)return;
+    if(paused){paused=false;$("#sMsg",stage).textContent="继续！";step();return}
+    reset();running=true;paused=false;$("#sStart",stage).textContent="进行中…";
+    $("#sMsg",stage).textContent="吃果子变长，速度会慢慢加快。";$("#sMsg",stage).className="msg";step();
+  };
+  $("#sPause",stage).onclick=function(){
+    if(!running)return;paused=!paused;
+    $("#sMsg",stage).textContent=paused?"已暂停，点「开始」继续。":"继续！";
+    if(!paused)step();
+  };
+  $$(".dpad button",stage).forEach(function(b){b.onclick=function(){setDir(b.dataset.d)}});
+  stage.onkeydown=function(e){
+    var k=e.key.toLowerCase();
+    var map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+    if(map[k]){e.preventDefault();setDir(map[k])}
+  };
+  stage.tabIndex=0;
+  var tx=0,ty=0;
+  cv.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  cv.addEventListener("touchmove",function(e){
+    var dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;
+    if(Math.abs(dx)+Math.abs(dy)>28){setDir(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
+      tx=e.touches[0].clientX;ty=e.touches[0].clientY}
+    e.preventDefault();
+  },{passive:false});
+  reset();
+};
+
+/* ---------- 4 扫雷 ---------- */
+INIT.mine=function(stage){
+  var N=9,MINES=10,cells=[],flagMode=false,over=false,opened=0,flags=0,sec=0,started=false,firstClick=true;
+  stage.innerHTML=hud(['剩余雷 <b id="miLeft">10</b>','用时 <b id="miTime">0 秒</b>','<sp>',
+    '<button class="btn" id="miFlag">插旗模式：关</button>','<button class="btn primary" id="miAgain">新一局</button>'])+
+    '<div class="mine-grid" id="miGrid" style="grid-template-columns:repeat(9,1fr)"></div>'+
+    '<p class="msg" id="miMsg">点开格子，数字表示周围 8 格里的雷数。怀疑有雷就打开插旗模式标记。第一下保证安全。</p>';
+  var COLORS=["","#24538c","#2e8b57","#c0392b","#7a4a8c","#b3543f","#0f766e","#333","#888"];
+  function neighbors(i){var x=i%N,y=Math.floor(i/N),r=[];
+    for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;
+      var nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<N&&ny<N)r.push(ny*N+nx)}return r}
+  function setup(){
+    clearTimers();cells=[];over=false;opened=0;flags=0;sec=0;started=false;firstClick=true;
+    $("#miLeft",stage).textContent=MINES;$("#miTime",stage).textContent="0 秒";
+    $("#miMsg",stage).textContent="点开格子，数字表示周围 8 格里的雷数。怀疑有雷就打开插旗模式标记。第一下保证安全。";
+    $("#miMsg",stage).className="msg";
+    var grid=$("#miGrid",stage);grid.innerHTML="";
+    for(var i=0;i<N*N;i++){
+      var b=el("button","mine-cell","");b.setAttribute("aria-label","格子");
+      (function(idx,btn){btn.onclick=function(){click(idx,btn)};
+        btn.oncontextmenu=function(e){e.preventDefault();toggleFlag(idx,btn)}})(i,b);
+      cells.push({mine:false,open:false,flag:false,btn:b});grid.appendChild(b);
+    }
+  }
+  function plant(safe){
+    var banned={};banned[safe]=1;neighbors(safe).forEach(function(i){banned[i]=1});
+    var pool=[];for(var i=0;i<N*N;i++)if(!banned[i])pool.push(i);
+    shuffle(pool).slice(0,MINES).forEach(function(i){cells[i].mine=true});
+    cells.forEach(function(c,i){c.num=neighbors(i).filter(function(j){return cells[j].mine}).length});
+  }
+  function toggleFlag(i,btn){
+    if(over||cells[i].open)return;
+    cells[i].flag=!cells[i].flag;flags+=cells[i].flag?1:-1;
+    btn.textContent=cells[i].flag?"⚑":"";btn.classList.toggle("flag",cells[i].flag);
+    $("#miLeft",stage).textContent=MINES-flags;
+  }
+  function reveal(i){
+    var c=cells[i];if(c.open||c.flag)return;
+    c.open=true;opened++;c.btn.classList.add("open");
+    if(c.num>0){c.btn.textContent=c.num;c.btn.style.color=COLORS[c.num]}
+    else neighbors(i).forEach(reveal);
+  }
+  function click(i,btn){
+    if(over)return;
+    if(flagMode){toggleFlag(i,btn);return}
+    if(cells[i].flag||cells[i].open)return;
+    if(firstClick){firstClick=false;plant(i);started=true;
+      every(1000,function(){sec++;$("#miTime",stage).textContent=fmtTime(sec)})}
+    if(cells[i].mine){
+      over=true;clearTimers();
+      cells.forEach(function(c){if(c.mine){c.btn.textContent="✸";c.btn.classList.add("open")}});
+      btn.classList.add("boom");
+      var m=$("#miMsg",stage);m.className="msg bad";
+      m.textContent="踩到雷了！坚持了 "+fmtTime(sec)+"，点「新一局」再试。";return;
+    }
+    reveal(i);
+    if(opened===N*N-MINES){
+      over=true;clearTimers();
+      var m2=$("#miMsg",stage);m2.className="msg good";
+      m2.textContent="排雷成功！用时 "+fmtTime(sec)+"，10 颗雷全部避开，推理满分。";
+    }
+  }
+  $("#miFlag",stage).onclick=function(){flagMode=!flagMode;
+    this.textContent="插旗模式："+(flagMode?"开（点格子插旗）":"关");
+    this.classList.toggle("amber",flagMode)};
+  $("#miAgain",stage).onclick=setup;setup();
+};
+
+/* ---------- 5 数独 ---------- */
+INIT.sudoku=function(stage){
+  var solution=[],puzzle=[],sel=-1,mistakes=0,sec=0,blanks=0,filled=0;
+  stage.innerHTML=hud(['难度 <b id="suDiff">简单</b>','失误 <b id="suErr">0</b>','用时 <b id="suTime">0 秒</b>','<sp>',
+    '<button class="btn" data-d="36">简单</button>','<button class="btn" data-d="46">中等</button>','<button class="btn" data-d="54">困难</button>'])+
+    '<div class="sudo" id="suGrid"></div>'+
+    '<div class="pad" id="suPad"></div><p class="msg" id="suMsg">先点一个空格，再点下方数字填入。填错会标红并计一次失误。</p>';
+  function makeSolution(){
+    var base=[1,2,3,4,5,6,7,8,9],nums=shuffle(base);
+    function pat(r,c){return nums[(r*3+Math.floor(r/3)+c)%9]}
+    var rows=[],cols=[];
+    [0,1,2].forEach(function(b){shuffle([0,1,2]).forEach(function(r){rows.push(b*3+r)})});
+    [0,1,2].forEach(function(b){shuffle([0,1,2]).forEach(function(c){cols.push(b*3+c)})});
+    var sol=[];rows.forEach(function(r){cols.forEach(function(c){sol.push(pat(r,c))})});
+    return sol;
+  }
+  function newGame(holes,label){
+    clearTimers();solution=makeSolution();puzzle=solution.slice();sel=-1;mistakes=0;sec=0;filled=0;blanks=holes;
+    shuffle(puzzle.map(function(_,i){return i})).slice(0,holes).forEach(function(i){puzzle[i]=0});
+    $("#suDiff",stage).textContent=label;$("#suErr",stage).textContent="0";$("#suTime",stage).textContent="0 秒";
+    $("#suMsg",stage).textContent="先点一个空格，再点下方数字填入。填错会标红并计一次失误。";$("#suMsg",stage).className="msg";
+    every(1000,function(){sec++;$("#suTime",stage).textContent=fmtTime(sec)});
+    var grid=$("#suGrid",stage);grid.innerHTML="";
+    puzzle.forEach(function(v,i){
+      var b=el("button","",v?v:"");
+      if(v)b.classList.add("given");
+      if(i%9===2||i%9===5)b.classList.add("br");
+      if(Math.floor(i/9)===2||Math.floor(i/9)===5)b.classList.add("bb");
+      b.onclick=function(){
+        if(puzzle[i]!==0&&b.classList.contains("given"))return;
+        sel=i;$$("#suGrid button",stage).forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
+      };
+      grid.appendChild(b);
+    });
+  }
+  var pad=$("#suPad",stage);
+  for(var n=1;n<=9;n++)(function(num){
+    var b=el("button","",num);
+    b.onclick=function(){
+      if(sel<0)return;
+      var cell=$$("#suGrid button",stage)[sel];
+      if(cell.classList.contains("given"))return;
+      var wasEmpty=!cell.textContent;
+      cell.textContent=num;
+      if(num===solution[sel]){
+        cell.classList.remove("err");cell.style.color="var(--good)";
+        if(wasEmpty)filled++;
+        if(filled===blanks){clearTimers();var m=$("#suMsg",stage);m.className="msg good";
+          m.textContent="完成！用时 "+fmtTime(sec)+"，失误 "+mistakes+" 次。"+(mistakes===0?"一次没错，逻辑满分。":"换个难度继续挑战吧。")}
+      }else{
+        cell.classList.add("err");mistakes++;$("#suErr",stage).textContent=mistakes;
+      }
+    };
+    pad.appendChild(b);
+  })(n);
+  var clear=el("button","wide","清除");
+  clear.onclick=function(){if(sel<0)return;var cell=$$("#suGrid button",stage)[sel];
+    if(cell.classList.contains("given"))return;
+    if(cell.textContent&&+cell.textContent===solution[sel])filled--;
+    cell.textContent="";cell.classList.remove("err")};
+  pad.appendChild(clear);
+  $$("[data-d]",stage).forEach(function(b){b.onclick=function(){newGame(+b.dataset.d,b.textContent)}});
+  newGame(36,"简单");
+};
+
+/* ---------- 6 打字速度 ---------- */
+INIT.typing=function(stage){
+  var TEXTS=[
+    "清晨的图书馆还很安静，阳光从窗边慢慢爬上桌面，翻开的书页带着一点纸的香气，今天也要把计划里最难的那一章读完。",
+    "下课铃响起的时候，走廊一下子热闹起来，有人抱着篮球往操场跑，有人在讨论中午食堂新出的窗口，青春就是这样吵吵闹闹。",
+    "把目标拆成一小步一小步，每天往前挪一点，看起来很慢，但一个学期之后回头看，你会发现自己已经走了很远很远的路。",
+    "实验做不出来的时候先别急着否定自己，检查变量，记录数据，换个角度再试一次，很多突破都发生在第十次尝试之后。",
+    "夜跑的操场有风，耳机里的歌正好放到喜欢的那首，跑完三公里出一身汗，烦恼好像也跟着一起被甩在了跑道后面。"
+  ];
+  var target="",startT=0,done=false;
+  stage.innerHTML=hud(['进度 <b id="tProg">0%</b>','字速 <b id="tSpeed">—</b>','准确率 <b id="tAcc">—</b>','<sp>',
+    '<button class="btn primary" id="tAgain">换一句</button>'])+
+    '<div class="type-text" id="tText"></div>'+
+    '<textarea class="type-in" id="tIn" placeholder="在这里照着上面打字，输入第一个字开始计时…" aria-label="打字输入区"></textarea>'+
+    '<p class="msg" id="tMsg">标点也要照着打哦。</p>';
+  var input=$("#tIn",stage);
+  function render(typed){
+    var html="";
+    for(var i=0;i<target.length;i++){
+      var cls=i<typed.length?(typed[i]===target[i]?"ok":"no"):(i===typed.length?"cur":"");
+      html+='<span class="'+cls+'">'+target[i]+"</span>";
+    }
+    $("#tText",stage).innerHTML=html;
+  }
+  function newText(){
+    target=pick(TEXTS);startT=0;done=false;input.value="";input.disabled=false;
+    $("#tProg",stage).textContent="0%";$("#tSpeed",stage).textContent="—";$("#tAcc",stage).textContent="—";
+    $("#tMsg",stage).textContent="标点也要照着打哦。";$("#tMsg",stage).className="msg";
+    render("");input.focus();
+  }
+  input.addEventListener("input",function(){
+    if(done)return;
+    var typed=input.value;
+    if(!startT&&typed.length)startT=performance.now();
+    render(typed);
+    var correct=0;for(var i=0;i<typed.length&&i<target.length;i++)if(typed[i]===target[i])correct++;
+    var mins=startT?(performance.now()-startT)/60000:0;
+    $("#tProg",stage).textContent=Math.min(100,Math.round(typed.length/target.length*100))+"%";
+    if(mins>0)$("#tSpeed",stage).textContent=Math.round(correct/mins)+" 字/分";
+    if(typed.length)$("#tAcc",stage).textContent=Math.round(correct/typed.length*100)+"%";
+    if(typed.length>=target.length){
+      done=true;input.disabled=true;
+      var speed=Math.round(correct/mins),acc=Math.round(correct/target.length*100);
+      var m=$("#tMsg",stage);m.className="msg good";
+      m.textContent="打完啦！字速 "+speed+" 字/分，准确率 "+acc+"%。"+
+        (speed>=70?"手速惊人，写论文不用愁。":speed>=45?"很流畅，日常写作完全够用。":speed>=28?"稳扎稳打，多练几句会更快。":"慢慢来，准确比速度更重要。");
+    }
+  });
+  $("#tAgain",stage).onclick=newText;newText();
+};
+
+/* ---------- 7 颜色辨别 ---------- */
+INIT.color=function(stage){
+  var level=1,score=0,timeLeft=30,playing=false;
+  stage.innerHTML=hud(['关卡 <b id="cLevel">1</b>','得分 <b id="cScore">0</b>','剩余 <b id="cTime">30 秒</b>','<sp>',
+    '<button class="btn primary" id="cStart">开始挑战</button>'])+
+    '<div class="color-grid" id="cGrid"></div>'+
+    '<p class="msg" id="cMsg">30 秒内找出每关颜色不同的那块，点对进下一关，点错扣 3 秒。</p>';
+  function drawLevel(){
+    var size=Math.min(2+Math.floor(level/2),7); /* 2x2 起步，最高 7x7 */
+    var hue=Math.floor(Math.random()*360),sat=55+Math.random()*25,light=45+Math.random()*15;
+    var diff=Math.max(3,16-level*1.1);
+    var oddLight=light+(Math.random()<.5?-diff:diff);
+    var total=size*size,odd=Math.floor(Math.random()*total);
+    var grid=$("#cGrid",stage);
+    grid.style.gridTemplateColumns="repeat("+size+",1fr)";grid.innerHTML="";
+    for(var i=0;i<total;i++){
+      var b=el("button","color-cell","");
+      b.style.background="hsl("+hue+","+sat+"%,"+(i===odd?oddLight:light)+"%)";
+      b.setAttribute("aria-label","色块");
+      (function(isOdd){b.onclick=function(){
+        if(!playing)return;
+        if(isOdd){score+=level*10;level++;sync();drawLevel()}
+        else{timeLeft=Math.max(0,timeLeft-3);sync();
+          var m=$("#cMsg",stage);m.className="msg bad";m.textContent="不是这块，扣 3 秒，再仔细看看。"}
+      }})(i===odd);
+      grid.appendChild(b);
+    }
+  }
+  function sync(){$("#cLevel",stage).textContent=level;$("#cScore",stage).textContent=score;$("#cTime",stage).textContent=timeLeft+" 秒"}
+  $("#cStart",stage).onclick=function(){
+    clearTimers();level=1;score=0;timeLeft=30;playing=true;sync();drawLevel();
+    $("#cMsg",stage).textContent="找出颜色不同的那块！";$("#cMsg",stage).className="msg";
+    this.textContent="重新开始";
+    every(1000,function(){
+      timeLeft--;sync();
+      if(timeLeft<=0){playing=false;clearTimers();
+        var m=$("#cMsg",stage);m.className="msg good";
+        m.textContent="时间到！闯到第 "+level+" 关，得分 "+score+"。"+
+          (level>=12?"这眼力，调色师看了都点头。":level>=8?"色觉很敏锐。":level>=5?"不错，再练练能走更远。":"热身完毕，再来一局吧。");
+      }
+    });
+  };
+  /* 预览一关（不可点计分） */
+  drawLevel();
+};
+
+/* ---------- 8 数字华容道 ---------- */
+INIT.slide=function(stage){
+  var size=3,tiles=[],moves=0,sec=0,started=false;
+  stage.innerHTML=hud(['步数 <b id="slMoves">0</b>','用时 <b id="slTime">0 秒</b>','<sp>',
+    '<button class="btn" data-size="3">3×3</button>','<button class="btn" data-size="4">4×4</button>',
+    '<button class="btn primary" id="slAgain">打乱重开</button>'])+
+    '<div class="slide-grid" id="slGrid"></div>'+
+    '<p class="msg" id="slMsg">点空格旁边的数字块滑动它，把 1 到 '+(size*size-1)+' 排回顺序。</p>';
+  function solvable(arr){
+    var inv=0,flat=arr.filter(function(x){return x!==0});
+    for(var i=0;i<flat.length;i++)for(var j=i+1;j<flat.length;j++)if(flat[i]>flat[j])inv++;
+    if(size%2===1)return inv%2===0;
+    var blankRowFromBottom=size-Math.floor(arr.indexOf(0)/size);
+    return (inv+blankRowFromBottom)%2===1;
+  }
+  function deal(){
+    clearTimers();moves=0;sec=0;started=false;
+    $("#slMoves",stage).textContent="0";$("#slTime",stage).textContent="0 秒";
+    var arr=[];for(var i=1;i<size*size;i++)arr.push(i);arr.push(0);
+    do{tiles=shuffle(arr)}while(!solvable(tiles)||tiles.every(function(v,i){return v===(i+1)%(size*size)}));
+    $("#slMsg",stage).textContent="点空格旁边的数字块滑动它，把数字排回顺序。";$("#slMsg",stage).className="msg";
+    render();
+  }
+  function render(){
+    var grid=$("#slGrid",stage);
+    grid.style.gridTemplateColumns="repeat("+size+",1fr)";grid.innerHTML="";
+    tiles.forEach(function(v,i){
+      var b=el("button","slide-cell"+(v===0?" empty-cell":""),v||"");
+      b.onclick=function(){
+        var blank=tiles.indexOf(0);
+        var dx=Math.abs(i%size-blank%size),dy=Math.abs(Math.floor(i/size)-Math.floor(blank/size));
+        if(dx+dy!==1)return;
+        if(!started){started=true;every(1000,function(){sec++;$("#slTime",stage).textContent=fmtTime(sec)})}
+        tiles[blank]=v;tiles[i]=0;moves++;$("#slMoves",stage).textContent=moves;render();
+        if(tiles.every(function(x,j){return x===(j+1)%(size*size)})){
+          clearTimers();var m=$("#slMsg",stage);m.className="msg good";
+          m.textContent="排好了！"+size+"×"+size+" 用了 "+moves+" 步、"+fmtTime(sec)+"。"+
+            (size===3?"试试 4×4，那才是真挑战。":"4×4 都能解开，空间感很强。");
+        }
+      };
+      grid.appendChild(b);
+    });
+  }
+  $$("[data-size]",stage).forEach(function(b){b.onclick=function(){size=+b.dataset.size;deal()}});
+  $("#slAgain",stage).onclick=deal;deal();
+};
+
+/* ---------- 9 今日运势抽签（原创签文） ---------- */
+var FORTUNES=[
+ {lv:"上上签",verse:"晨光先到窗，\n好事在路上。",exp:"今天适合主动开口：问问题、约朋友、投出那份一直犹豫的简历。你的状态比你以为的更好，先动起来，运气会跟上。",yi:"主动争取 · 早起",ji:"拖延观望",color:"暖橙色",num:7},
+ {lv:"上签",verse:"溪水绕石走，\n终究入大海。",exp:"眼前的弯路不是白走的，今天遇到的麻烦里藏着一条更顺的路。别硬扛，绕一下，事情反而成了。",yi:"换个思路 · 请教他人",ji:"钻牛角尖",color:"湖蓝色",num:3},
+ {lv:"上签",verse:"旧书翻新页，\n故人有回音。",exp:"适合复习旧知识、联系老朋友。之前埋下的伏笔今天可能有回响，留意一条很久没联系的人发来的消息。",yi:"复习 · 联系旧友",ji:"贪多求新",color:"米白色",num:5},
+ {lv:"中上签",verse:"风停云自开，\n心静事自来。",exp:"今天不用赶进度，把手头一件事做扎实就好。下午适合独处充电，晚上会有个小惊喜，可能是一顿好吃的。",yi:"专注一事 · 散步",ji:"同时开太多头",color:"浅绿色",num:2},
+ {lv:"中上签",verse:"小苗不怕慢，\n只怕停下长。",exp:"进步不明显的日子最考验人。今天的坚持看似平淡，却是后面爆发的地基。给自己定个小目标，完成了就奖励一下。",yi:"打卡坚持 · 记录进度",ji:"和别人比速度",color:"嫩芽绿",num:9},
+ {lv:"中签",verse:"云有阴晴日，\n人有起落时。",exp:"今天情绪容易有小波动，这很正常。重要决定先放一放，明天再看会清楚很多。适合整理桌面和相册，秩序感能安神。",yi:"整理收纳 · 早睡",ji:"冲动消费",color:"雾灰色",num:4},
+ {lv:"中签",verse:"路在脚下延，\n不必问终点。",exp:"想太远反而迈不开步。今天只管做好眼前三件事，答案会在走的过程中自己出现。适合运动，出点汗心情就亮了。",yi:"运动 · 列小清单",ji:"过度规划",color:"深蓝色",num:6},
+ {lv:"中签",verse:"茶要慢慢品，\n话要想想说。",exp:"今天说话留三分余地，尤其在群聊和课堂讨论里。先听完再表达，你会发现很多误会根本不用发生。",yi:"倾听 · 喝杯热茶",ji:"抢话 · 抬杠",color:"茶褐色",num:1},
+ {lv:"中下签",verse:"雨天路更滑，\n慢行也是行。",exp:"今天容易遇到小插曲：排队、堵车、文件找不到。提前十分钟出门，重要文件备份一份，慢一点反而最快。",yi:"提前准备 · 备份",ji:"卡点出门",color:"藏青色",num:8},
+ {lv:"中下签",verse:"灯下有暗影，\n转身见月明。",exp:"有个问题你一直绕着走，今天适合正面看它一眼。其实没有想象中那么难，拆开来一步步处理就好。",yi:"直面问题 · 求助",ji:"逃避刷手机",color:"月白色",num:0},
+ {lv:"上签",verse:"桃李不言语，\n清风自来寻。",exp:"你默默做的好事会被人看见。今天适合展示成果：发一条动态、交一份作业、把作品拿给老师看看。",yi:"展示成果 · 分享",ji:"过分谦虚藏着",color:"桃花粉",num:7},
+ {lv:"上上签",verse:"星河滚烫处，\n皆是好时光。",exp:"今天的你自带好运滤镜，适合尝试新事物：新食堂窗口、新路线、新社团活动。晚上记下今天的三件好事，好运会续杯。",yi:"尝试新事物 · 记录",ji:"宅着不动",color:"星空蓝",num:9},
+ {lv:"中上签",verse:"棋到中盘处，\n落子需沉吟。",exp:"事情进行到一半，最忌心浮气躁。今天适合复盘：看看哪里做得好、哪里能改，比盲目加速更有效。",yi:"复盘总结",ji:"推翻重来",color:"墨绿色",num:5},
+ {lv:"中签",verse:"饭要一口口，\n事要一件件。",exp:"任务堆成山的时候，先挑最容易的那件做完，成就感会推着你做下一件。今天忌多线作战，忌空腹做决定。",yi:"先易后难 · 好好吃饭",ji:"饿着肚子决策",color:"暖黄色",num:3},
+ {lv:"上签",verse:"山重水复后，\n柳暗花明时。",exp:"卡了很久的事情今天有转机，可能来自一句无心的话或一个偶然的灵感。保持好奇，多和人聊聊。",yi:"聊天碰撞灵感",ji:"闭门造车",color:"柳绿色",num:6},
+ {lv:"中下签",verse:"弦绷太紧易断，\n弓藏时亦是修。",exp:"你最近太紧绷了。今天主动给自己放个小假：午睡二十分钟、听完一整张专辑。休息不是偷懒，是维护。",yi:"午休 · 听音乐",ji:"硬撑熬夜",color:"薰衣草紫",num:2},
+ {lv:"上签",verse:"春风有信至，\n花开不等人。",exp:"机会窗口就在这几天，看到心动的活动、比赛、实习就报名，别等「准备好了」。先上车，再补票。",yi:"报名 · 抓住机会",ji:"等完美时机",color:"樱花粉",num:8},
+ {lv:"中上签",verse:"石上三年坐，\n方知水滴功。",exp:"适合练基本功的一天：背单词、练琴、刷题、跑步。枯燥的重复里藏着质变，今天的你比昨天强一点点。",yi:"练基本功",ji:"寻找捷径",color:"岩石灰",num:4},
+ {lv:"中签",verse:"月有圆缺时，\n事无十全美。",exp:"今天交出去的东西不必追求满分，八十五分准时交付，胜过一百分无限延期。完成比完美更重要。",yi:"按时交付",ji:"反复修改不交",color:"银白色",num:1},
+ {lv:"上上签",verse:"少年心气盛，\n敢上九重天。",exp:"今天适合立一个大一点的目标，并写下第一步。你的野心值得被认真对待，别被「差不多就行」劝退。",yi:"定大目标 · 写计划",ji:"自我设限",color:"正红色",num:9},
+ {lv:"中上签",verse:"邻里一碗汤，\n胜过千金方。",exp:"今天的人际运不错，适合请室友喝杯奶茶、帮同学带个饭。小的善意会绕一圈回来，变成意想不到的帮助。",yi:"分享 · 帮忙",ji:"斤斤计较",color:"奶茶色",num:7},
+ {lv:"中签",verse:"雾里看花影，\n走近方分明。",exp:"有个消息真假难辨，今天别急着转发和站队。去源头核实一下，你会比大多数人更清醒。",yi:"核实信息",ji:"跟风转发",color:"雾蓝色",num:0},
+ {lv:"上签",verse:"笔落惊风雨，\n文成泣鬼神。",exp:"创作运爆发的一天，适合写东西、画画、剪视频。灵感来了就先记下来，哪怕只是手机备忘录里的三行字。",yi:"创作 · 记录灵感",ji:"只想不写",color:"墨黑色",num:5},
+ {lv:"中下签",verse:"行囊太重时，\n该放下一些。",exp:"今天适合断舍离：删掉不用的软件、退掉消耗你的群、放下对某件小事的纠结。轻装上阵，明天会顺很多。",yi:"断舍离",ji:"囤积 · 纠结",color:"原木色",num:3}
+];
+INIT.fortune=function(stage){
+  stage.innerHTML='<div class="center" style="margin-bottom:18px">'+
+    '<button class="btn amber" id="fToday" style="font-size:17px;padding:12px 28px">抽今日签</button> '+
+    '<button class="btn" id="fAgain">再抽一支</button></div><div id="fBox"></div>'+
+    '<p class="msg" id="fMsg">今日签按日期生成，同一天抽到的是同一支；想多看一支就点「再抽一支」。</p>';
+  function show(f,label){
+    $("#fBox",stage).innerHTML='<div class="fortune-card"><div class="level">'+label+" · "+f.lv+"</div>"+
+      '<div class="verse">'+f.verse.replace("\n","<br>")+"</div>"+
+      '<div class="explain">'+f.exp+"</div>"+
+      '<div class="fortune-meta"><span>宜：'+f.yi+"</span><span>忌："+f.ji+"</span><span>幸运色："+f.color+"</span><span>幸运数字："+f.num+"</span></div></div>";
+    $("#fMsg",stage).textContent="签文为实验室原创，图个好心情，认真的事还是靠自己。";
+  }
+  $("#fToday",stage).onclick=function(){
+    var d=new Date(),seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+    show(FORTUNES[seed%FORTUNES.length],"今日签");
+  };
+  $("#fAgain",stage).onclick=function(){show(pick(FORTUNES),"随缘签")};
+};
+
+/* ---------- 10 真心话大冒险（原创题库） ---------- */
+var TRUTHS=[
+ "你手机里最近一张照片是什么内容？给大家描述一下。",
+ "大学以来最糗的一件事是什么？",
+ "你偷偷羡慕过在座的谁？羡慕他什么？",
+ "如果明天不用上课，你最想把一整天花在哪件事上？",
+ "你最近一次熬夜是为了什么？",
+ "说一个你一直想学但还没开始的技能，为什么想学？",
+ "你小时候的梦想职业是什么？现在还想吗？",
+ "食堂里你最爱的窗口是哪个？必点菜是什么？",
+ "你做过最有成就感的一件小事是什么？",
+ "如果可以给大一的自己发一条消息，你会说什么？",
+ "你最近单曲循环的歌是哪首？为什么上头？",
+ "说一件你假装懂、其实一直没搞懂的事。",
+ "你收藏夹里存了最久还没看的东西是什么？",
+ "你觉得自己身上最值得骄傲的品质是什么？",
+ "最近一次让你笑出声的事情是什么？",
+ "如果中了五千块奖学金，你第一笔钱花在哪？",
+ "你最想去旅行的地方是哪里？想和谁一起去？",
+ "说说你最难忘的一位老师，他说过什么让你记到现在？",
+ "你有没有一个只敢在心里立的 flag？是什么？",
+ "宿舍里谁的生活习惯最让你佩服？为什么？"
+];
+var DARES=[
+ "用播音腔朗读一段你最近的聊天记录（自己挑一段）。",
+ "模仿一位老师的口头禅，让大家猜是谁。",
+ "用三个词形容在座的每一位朋友，不许重复。",
+ "现场即兴编一个四句的顺口溜，主题是今天的晚饭。",
+ "给通讯录里最近联系的人发一句「今天也要加油」，截图给大家看。",
+ "学猫叫三声，要有感情的那种。",
+ "用左手写下自己的名字，展示给大家看。",
+ "站起来做十个深蹲，边做边数出声。",
+ "模仿一个表情包的表情，保持五秒让大家拍照。",
+ "用方言介绍一下自己的家乡，至少三句话。",
+ "闭着眼睛摸一摸桌上的三样东西，猜出它们是什么。",
+ "唱一句你最喜欢的歌的副歌，清唱。",
+ "给大家表演一个魔术或者小把戏，不会就现编一个。",
+ "用「假如我是校长」开头，发表一分钟演讲。",
+ "模仿天气预报主持人，播报明天的天气（可以瞎编）。",
+ "和左边的人互换一句夸奖，要具体、不许敷衍。",
+ "用肢体动作表演一个成语，让大家猜，猜中为止。",
+ "把手机壁纸展示给大家，并讲讲为什么用这张。",
+ "现场给在座一位朋友起一个外号，并说明理由。",
+ "深呼吸，然后用最快的速度说三遍「大学生成长实验室」。"
+];
+INIT.truth=function(stage){
+  var mode="truth";
+  stage.innerHTML=hud(['<button class="btn primary" id="tdT">真心话</button>','<button class="btn" id="tdD">大冒险</button>','<sp>',
+    '<button class="btn amber" id="tdNext">抽一张</button>'])+
+    '<div class="flip-wrap"><div class="flip-card" id="tdCard">'+
+    '<div class="flip-face flip-front"><span class="tag" id="tdTagF">真心话</span><div style="font-size:24px;font-weight:800">点我翻牌</div><div style="color:#b9cbe2;font-size:14px">题库为实验室原创，玩得开心就好</div></div>'+
+    '<div class="flip-face flip-back"><span class="tag" id="tdTagB">真心话</span><div class="q" id="tdQ"></div><div style="color:var(--muted);font-size:14px">答完点「抽一张」换下一位</div></div>'+
+    "</div></div>"+'<p class="msg" id="tdMsg">轮流抽牌：真心话要说实话，大冒险要做到底；实在过不去，可以请大家喝杯水换一张。</p>';
+  var card=$("#tdCard",stage),last="";
+  function draw(){
+    var pool=mode==="truth"?TRUTHS:DARES,q;
+    do{q=pick(pool)}while(q===last&&pool.length>1);
+    last=q;$("#tdQ",stage).textContent=q;
+    $("#tdTagB",stage).textContent=mode==="truth"?"真心话":"大冒险";
+    card.classList.add("flipped");
+  }
+  function setMode(m){
+    mode=m;last="";
+    $("#tdTagF",stage).textContent=m==="truth"?"真心话":"大冒险";
+    $("#tdT",stage).className="btn"+(m==="truth"?" primary":"");
+    $("#tdD",stage).className="btn"+(m==="dare"?" primary":"");
+    card.classList.remove("flipped");
+  }
+  $("#tdT",stage).onclick=function(){setMode("truth")};
+  $("#tdD",stage).onclick=function(){setMode("dare")};
+  $("#tdNext",stage).onclick=function(){
+    if(card.classList.contains("flipped")){card.classList.remove("flipped");after(280,draw)}
+    else draw();
+  };
+  card.onclick=function(){if(!card.classList.contains("flipped"))draw()};
+};
+
+/* ---------- 11 决策转盘 ---------- */
+INIT.wheel=function(stage){
+  var options=["食堂一楼","食堂二楼","校门口面馆","麻辣烫","轻食沙拉","自己煮面"];
+  var angle=0,spinning=false;
+  var COLORS=["#24538c","#e8963c","#2e8b57","#c2437a","#7a4a8c","#0f766e","#b3543f","#8c5a1d","#3a6ea5","#5b8c5a"];
+  stage.innerHTML='<div class="wheel-box"><div class="pointer"></div>'+
+    '<canvas class="game" id="wCv" width="380" height="380" style="background:transparent" aria-label="决策转盘"></canvas></div>'+
+    '<p class="msg" id="wMsg">纠结吃什么？转一下，指针指到哪就吃哪。</p>'+
+    '<div class="center"><button class="btn amber" id="wSpin" style="font-size:17px;padding:12px 34px">开始转</button></div>'+
+    '<div class="opts" id="wOpts"></div>'+
+    '<div class="center" style="margin-top:12px"><button class="btn" id="wAdd">＋ 加一个选项</button></div>';
+  var cv=$("#wCv",stage),ctx=cv.getContext("2d");
+  function draw(){
+    var cx=190,cy=190,r=182,n=options.length,step=Math.PI*2/n;
+    ctx.clearRect(0,0,380,380);
+    for(var i=0;i<n;i++){
+      var a0=angle+i*step,a1=a0+step;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();
+      ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=2;ctx.stroke();
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+step/2);
+      ctx.fillStyle="#fff";ctx.font="bold 17px sans-serif";ctx.textAlign="right";ctx.textBaseline="middle";
+      var label=options[i].length>7?options[i].slice(0,7)+"…":options[i];
+      ctx.fillText(label,r-14,0);ctx.restore();
+    }
+    ctx.beginPath();ctx.arc(cx,cy,34,0,Math.PI*2);ctx.fillStyle="#fffdf7";ctx.fill();
+    ctx.strokeStyle="#e7dcc8";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#12325e";ctx.font="bold 15px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("决定",cx,cy);
+  }
+  function renderOpts(){
+    var box=$("#wOpts",stage);box.innerHTML="";
+    options.forEach(function(opt,i){
+      var row=el("div","row");
+      var input=el("input");input.type="text";input.value=opt;input.maxLength=12;
+      input.setAttribute("aria-label","选项 "+(i+1));
+      input.oninput=function(){options[i]=input.value||("选项"+(i+1));draw()};
+      var del=el("button","del","×");del.setAttribute("aria-label","删除选项");
+      del.onclick=function(){
+        if(options.length<=2){$("#wMsg",stage).textContent="至少留两个选项，不然转盘没得转啦。";return}
+        options.splice(i,1);renderOpts();draw();
+      };
+      row.appendChild(input);row.appendChild(del);box.appendChild(row);
+    });
+  }
+  $("#wAdd",stage).onclick=function(){
+    if(options.length>=10){$("#wMsg",stage).textContent="十个选项够纠结的了，先转一轮吧。";return}
+    options.push("新选项");renderOpts();draw();
+  };
+  $("#wSpin",stage).onclick=function(){
+    if(spinning)return;spinning=true;
+    $("#wMsg",stage).textContent="转盘思考中…";$("#wMsg",stage).className="msg";
+    var start=angle,delta=Math.PI*2*(4+Math.random()*3)+Math.random()*Math.PI*2;
+    var t0=performance.now(),dur=3400;
+    function frame(now){
+      var p=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-p,3);
+      angle=start+delta*ease;draw();
+      if(p<1)requestAnimationFrame(frame);
+      else{
+        spinning=false;
+        var n=options.length,step=Math.PI*2/n;
+        var pointer=-Math.PI/2;
+        var rel=((pointer-angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+        var idx=Math.floor(rel/step)%n;
+        var m=$("#wMsg",stage);m.className="msg good";
+        m.textContent="决定了：「"+options[idx]+"」！不许反悔，这就是命运的安排。";
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+  renderOpts();draw();
+};
+
+/* ---------- 12 笑话 / 冷知识（原创） ---------- */
+var JOKES=[
+ {t:"笑话",b:"室友问我为什么把闹钟定在六点，我说为了早起。他说那你为什么六点零五又定一个，我说为了纪念我曾经想早起。"},
+ {t:"笑话",b:"图书馆里我打了个喷嚏，旁边同学递来一张纸巾。我感动地说谢谢，他说：不用谢，你喷嚏把我的书签吹跑了，这是赔你的。"},
+ {t:"笑话",b:"老师问：谁能用「果然」造句？我举手：先吃水果，然后果然。老师沉默了三秒，说：你倒是挺诚实。"},
+ {t:"笑话",b:"我的健身计划很科学：周一想想，周二看看视频，周三买装备，周四装备到了，周五……装备真好看。"},
+ {t:"笑话",b:"妈妈问我大学学到了什么，我说学会了独立。她很欣慰。我没告诉她，是独立点外卖、独立拼单、独立在宿舍躺平。"},
+ {t:"笑话",b:"考试前我把知识点都过了一遍，考试时发现，知识点也把我过了一遍——过目就忘的那种。"},
+ {t:"笑话",b:"室友说他要早睡养生，结果凌晨两点还在给我分享养生文章。我说你这养生，养的是夜猫子吧。"},
+ {t:"笑话",b:"我跟朋友说我最近在存钱，他问存了多少。我说存了个念想，利息还挺高，每天都在想。"},
+ {t:"笑话",b:"食堂阿姨的手抖是门艺术：抖掉的是肉，留下的是我对生活的理解。"},
+ {t:"笑话",b:"朋友问我为什么跑步总戴耳机，我说没有音乐，我的呼吸声听起来像在求救。"},
+ {t:"笑话",b:"我把手机调成静音想专心学习，结果每五分钟就拿起来看看有没有错过什么——错过了学习。"},
+ {t:"笑话",b:"同学说他记忆力特别好，我问他昨天午饭吃的什么，他想了半天说：反正食堂的，错不了。"},
+ {t:"冷知识",b:"章鱼有三颗心脏，其中两颗专门负责把血液送到鳃，另一颗负责全身。所以章鱼心动的时候，是真的三倍心动。"},
+ {t:"冷知识",b:"香蕉在植物学上属于浆果，而草莓反而不在浆果的定义里。水果界的身份认同，比我们想象的复杂。"},
+ {t:"冷知识",b:"你的鼻子能分辨大约一万亿种不同的气味组合，比眼睛能分辨的颜色多得多。"},
+ {t:"冷知识",b:"蜂蜜保存得当几乎不会变质，考古学家曾在古埃及墓葬里发现几千年前的蜂蜜，依然可以食用。"},
+ {t:"冷知识",b:"海獭睡觉时会手拉手，或者把自己缠在海藻上，防止睡着睡着漂走。"},
+ {t:"冷知识",b:"人一生的唾液分泌量加起来，大约能装满两个游泳池。听起来有点 gross，但这是真的。"},
+ {t:"冷知识",b:"企鹅求偶时会送对方一块精心挑选的鹅卵石，相当于企鹅界的定情信物。"},
+ {t:"冷知识",b:"打哈欠时耳朵里那阵嗡嗡声，是因为颌部肌肉拉动了连接耳膜的小肌肉。"},
+ {t:"冷知识",b:"长颈鹿的脖子有七块颈椎，和人类一样多，只是每一块都长得特别长。"},
+ {t:"冷知识",b:"你眨眼的次数加起来，一年大约有四百多万次，相当于闭着眼睛度过了好几天。"},
+ {t:"冷知识",b:"树懒消化一顿饭可能需要两周，所以它们下树排便是一件需要认真规划的大事。"},
+ {t:"冷知识",b:"蓝鲸的心脏大到一个成年人可以爬进它的主动脉里游泳——当然，这只是比喻大小，没人真的试过。"},
+ {t:"冷知识",b:"世界上最短的商业航线只有约两分钟，刚起飞就要准备降落，安全带可能还没系好就到了。"},
+ {t:"冷知识",b:"你的骨骼每十年左右会把自己几乎完全更新一遍，所以某种意义上，你已经不是十年前的你了。"}
+];
+INIT.joke=function(stage){
+  var filter="all",last=-1,count=0;
+  stage.innerHTML=hud(['<button class="btn primary" data-f="all">全部</button>','<button class="btn" data-f="笑话">只看笑话</button>',
+    '<button class="btn" data-f="冷知识">只看冷知识</button>','<sp>','已看 <b id="jCount">0</b> 条'])+
+    '<div class="joke-card"><span class="tag" id="jTag">笑话</span><div class="body" id="jBody"></div>'+
+    '<button class="btn amber" id="jNext" style="font-size:16px;padding:12px 30px">再来一条</button> '+
+    '<button class="btn" id="jCopy">复制这条</button></div><p class="msg" id="jMsg">段子和冷知识均为实验室整理撰写。</p>';
+  function next(){
+    var pool=JOKES.map(function(j,i){return i}).filter(function(i){return filter==="all"||JOKES[i].t===filter});
+    var idx;do{idx=pick(pool)}while(idx===last&&pool.length>1);
+    last=idx;count++;$("#jCount",stage).textContent=count;
+    $("#jTag",stage).textContent=JOKES[idx].t;
+    $("#jBody",stage).textContent=JOKES[idx].b;
+    $("#jMsg",stage).textContent="段子和冷知识均为实验室整理撰写。";$("#jMsg",stage).className="msg";
+  }
+  $$("[data-f]",stage).forEach(function(b){b.onclick=function(){
+    filter=b.dataset.f;
+    $$("[data-f]",stage).forEach(function(x){x.className="btn"});
+    b.className="btn primary";next();
+  }});
+  $("#jNext",stage).onclick=next;
+  $("#jCopy",stage).onclick=function(){
+    var text=$("#jBody",stage).textContent,m=$("#jMsg",stage);
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){m.textContent="已复制，去分享给朋友吧。";m.className="msg good"},
+        function(){m.textContent="复制没成功，长按文字手动复制也可以。";m.className="msg bad"});
+    }else{m.textContent="这个浏览器不支持一键复制，长按文字手动复制吧。";m.className="msg bad"}
+  };
+  next();
+};
+
+/* ---------- 13 性格小测试（原创题目） ---------- */
+var QUIZZES={
+ learn:{name:"学习风格测试",dims:["视觉型","听觉型","动手型","读写型"],
+  results:{
+   "视觉型":{title:"画面派学习者",desc:"你靠眼睛记东西最牢：图表、思维导图、彩色笔记都是你的武器。复习时把知识点画成图、做成一页纸的框架，比反复读十遍更有效。看视频课时记得截图整理成自己的图库。"},
+   "听觉型":{title:"耳朵派学习者",desc:"你听一遍比看三遍记得住。适合听课录音、把笔记读出声、和同学互相讲题。能讲给别人听懂的知识，才算真的学会——这正是你的天赋用法。"},
+   "动手型":{title:"实操派学习者",desc:"你坐不住纯理论，动手做一遍立刻就懂。适合刷题、做实验、写代码、做项目来学新知识。把大任务拆成能立刻动手的小步，你的效率会翻倍。"},
+   "读写型":{title:"文字派学习者",desc:"你靠读写消化知识：整理笔记、写总结、列提纲对你特别管用。适合把教材改写成自己的话，写出来的那一刻，知识就真正变成你的了。"}},
+  qs:[
+   {q:"复习一门课时，你最先做的是？",o:[["画思维导图或看图表","视觉型"],["找同学互相提问讲解","听觉型"],["直接刷题练手感","动手型"],["整理一遍笔记提纲","读写型"]]},
+   {q:"老师讲新概念时，你更容易记住的是？",o:[["黑板上的示意图","视觉型"],["老师举的例子和语气","听觉型"],["课堂上跟着做的练习","动手型"],["课本上的定义原文","读写型"]]},
+   {q:"学一个新软件，你会？",o:[["看视频教程跟着画面走","视觉型"],["听别人讲一遍操作要点","听觉型"],["直接上手乱点试错","动手型"],["先看说明书和文档","读写型"]]},
+   {q:"背单词对你最有效的方法是？",o:[["把单词和图片联想起来","视觉型"],["大声读出来听发音","听觉型"],["在句子和对话里用它","动手型"],["抄写并整理成单词表","读写型"]]},
+   {q:"小组做项目，你自然负责？",o:[["做 PPT 和视觉呈现","视觉型"],["汇报讲解和答疑","听觉型"],["动手实现和调试","动手型"],["写文档和整理资料","读写型"]]},
+   {q:"记路你靠什么？",o:[["记住地标和画面","视觉型"],["听导航语音提示","听觉型"],["走过一遍就记得","动手型"],["看地图上的路线说明","读写型"]]},
+   {q:"考试前一晚，你通常？",o:[["翻自己画的框架图","视觉型"],["把重点读出声过一遍","听觉型"],["再做一套模拟题","动手型"],["默写提纲和公式","读写型"]]},
+   {q:"哪种课堂最让你犯困？",o:[["只有文字没有图的课件","视觉型"],["老师声音平平念稿子","听觉型"],["全程听讲没有练习","动手型"],["没有讲义只能干听","读写型"]]}
+  ]},
+ social:{name:"社交能量测试",dims:["充电型外向","自在型中间","蓄电型内向"],
+  results:{
+   "充电型外向":{title:"人群充电型",desc:"和朋友待在一起就是你的充电方式，热闹的场合让你越聊越有劲。适合组织活动、参加社团、做需要表达的事。提醒一句：也给自己留一点安静的空档，电量更持久。"},
+   "自在型中间":{title:"收放自如型",desc:"你能在热闹里玩得开，也能在独处时待得住，切换自如。这是很多人羡慕的状态。适合做团队里的气氛调节者，也别忘了倾听自己当下的状态，该撤就撤。"},
+   "蓄电型内向":{title:"独处蓄电型",desc:"你的能量来自安静和深度：独处、阅读、一对一深聊。社交对你不是不行，而是需要提前蓄电、事后回血。选择小而深的圈子，你会比在大型聚会里更自在、更闪光。"}},
+  qs:[
+   {q:"周五晚上没课，你更想？",o:[["约朋友聚餐唱歌","充电型外向"],["看心情，有局就去","自在型中间"],["回宿舍看剧休息","蓄电型内向"]]},
+   {q:"参加完一场大型活动后，你感觉？",o:[["意犹未尽，还想续摊","充电型外向"],["开心但有点累","自在型中间"],["只想立刻安静下来","蓄电型内向"]]},
+   {q:"在新环境里，你通常？",o:[["主动和周围人搭话","充电型外向"],["等自然的机会再聊","自在型中间"],["先观察，慢慢熟悉","蓄电型内向"]]},
+   {q:"你更喜欢哪种聊天？",o:[["一群人热热闹闹侃大山","充电型外向"],["三五好友随便聊","自在型中间"],["和一个人深聊到半夜","蓄电型内向"]]},
+   {q:"被临时叫去参加不熟的人的聚会，你？",o:[["好啊，走起","充电型外向"],["去看看，不行就早退","自在型中间"],["找个理由婉拒","蓄电型内向"]]},
+   {q:"你的朋友圈状态更像？",o:[["经常更新，分享生活","充电型外向"],["偶尔发发","自在型中间"],["基本潜水，只看不发","蓄电型内向"]]},
+   {q:"小组讨论时你更常？",o:[["第一个发言抛观点","充电型外向"],["听完大家再补充","自在型中间"],["先想清楚再开口","蓄电型内向"]]},
+   {q:"理想的周末是？",o:[["行程排满，见朋友逛街","充电型外向"],["半天出去半天宅着","自在型中间"],["整天宅着做喜欢的事","蓄电型内向"]]}
+  ]}
+};
+INIT.quiz=function(stage){
+  var cur=null,idx=0,scores={};
+  stage.innerHTML=hud(['<button class="btn primary" data-q="learn">学习风格测试</button>',
+    '<button class="btn" data-q="social">社交能量测试</button>'])+'<div id="qBox"></div>';
+  function start(key){
+    cur=QUIZZES[key];idx=0;scores={};
+    cur.dims.forEach(function(d){scores[d]=0});
+    $$("[data-q]",stage).forEach(function(b){b.className="btn"+(b.dataset.q===key?" primary":"")});
+    ask();
+  }
+  function ask(){
+    var box=$("#qBox",stage);
+    if(idx>=cur.qs.length){result();return}
+    var item=cur.qs[idx];
+    box.innerHTML='<div class="progress"><i style="width:'+Math.round(idx/cur.qs.length*100)+'%"></i></div>'+
+      '<p style="color:var(--muted);margin:0 0 4px">第 '+(idx+1)+' / '+cur.qs.length+' 题 · '+cur.name+"</p>"+
+      '<div class="quiz-q">'+item.q+'</div><div class="quiz-opts"></div>';
+    var opts=$(".quiz-opts",box);
+    item.o.forEach(function(pair){
+      var b=el("button","",pair[0]);
+      b.onclick=function(){scores[pair[1]]++;idx++;ask()};
+      opts.appendChild(b);
+    });
+  }
+  function result(){
+    var best=cur.dims[0];
+    cur.dims.forEach(function(d){if(scores[d]>scores[best])best=d});
+    var r=cur.results[best],total=cur.qs.length;
+    var bars=cur.dims.map(function(d){
+      return '<div class="bar-row"><span>'+d+'</span><div class="track"><i style="width:'+
+        Math.round(scores[d]/total*100)+'%"></i></div><b>'+scores[d]+"</b></div>";
+    }).join("");
+    $("#qBox",stage).innerHTML='<div class="result-box"><span class="tag">'+cur.name+'结果</span>'+
+      '<div class="rname">'+r.title+"</div><p>"+r.desc+'</p><div class="bars">'+bars+"</div>"+
+      '<button class="btn amber" id="qAgain">再测一次</button>'+
+      '<p style="color:var(--muted);font-size:13px;text-align:center">题目为实验室原创，结果仅供娱乐和自我参考。</p></div>';
+    $("#qAgain",stage).onclick=function(){start(cur===QUIZZES.learn?"learn":"social")};
+  }
+  $$("[data-q]",stage).forEach(function(b){b.onclick=function(){start(b.dataset.q)}});
+  start("learn");
+};
+
+/* ---------- 14 表情包文字生成器 ---------- */
+INIT.meme=function(stage){
+  var TEMPLATES=[
+    {name:"深蓝星空",bg:["#0d2749","#24538c"],deco:"stars",fg:"#ffffff"},
+    {name:"暖纸奶茶",bg:["#f7e3c3","#eecfa0"],deco:"dots",fg:"#5a3d14"},
+    {name:"薄荷清晨",bg:["#bfe8d4","#7fc9a5"],deco:"circles",fg:"#123c2a"},
+    {name:"蜜桃晚霞",bg:["#f6c6c6","#e88ca0"],deco:"stars",fg:"#5c1f2e"},
+    {name:"柠檬汽水",bg:["#f9ec9e","#f2d24b"],deco:"dots",fg:"#5a4a08"},
+    {name:"葡萄夜色",bg:["#3a2a5e","#6a4a9e"],deco:"circles",fg:"#ffffff"}
+  ];
+  var tpl=0;
+  stage.innerHTML='<canvas class="game" id="meCv" width="640" height="640" style="background:transparent" aria-label="表情包预览"></canvas>'+
+    '<div class="meme-form">'+
+    '<label>选底图<div class="swatches" id="meSw"></div></label>'+
+    '<label>上方文字<input type="text" id="meTop" maxlength="16" value="今天也要"></label>'+
+    '<label>中间大字<input type="text" id="meMid" maxlength="8" value="加油鸭"></label>'+
+    '<label>下方文字<input type="text" id="meBot" maxlength="16" value="实验室出品"></label>'+
+    '<label>大字字号 <span id="meSizeVal">120</span><input type="range" id="meSize" min="60" max="180" value="120"></label>'+
+    '<div class="center"><button class="btn amber" id="meDown" style="font-size:16px;padding:12px 30px">下载 PNG 图片</button></div>'+
+    "</div>"+'<p class="msg" id="meMsg">改完文字实时预览，下载后就能发到聊天里。</p>';
+  var cv=$("#meCv",stage),ctx=cv.getContext("2d");
+  var sw=$("#meSw",stage);
+  TEMPLATES.forEach(function(t,i){
+    var b=el("button","swatch"+(i===0?" sel":""),"");
+    b.style.background="linear-gradient(150deg,"+t.bg[0]+","+t.bg[1]+")";
+    b.title=t.name;b.setAttribute("aria-label",t.name);
+    b.onclick=function(){tpl=i;$$(".swatch",stage).forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel");draw()};
+    sw.appendChild(b);
+  });
+  function draw(){
+    var t=TEMPLATES[tpl],W=640,H=640;
+    var grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,t.bg[0]);grad.addColorStop(1,t.bg[1]);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=.28;ctx.fillStyle="#ffffff";
+    var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+    for(var i=0;i<46;i++){
+      var x=rnd()*W,y=rnd()*H,r=3+rnd()*9;
+      if(t.deco==="stars"){
+        ctx.beginPath();
+        for(var k=0;k<5;k++){var a=-Math.PI/2+k*Math.PI*4/5;
+          var px=x+Math.cos(a)*r*1.7,py=y+Math.sin(a)*r*1.7;
+          if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
+        ctx.closePath();ctx.fill();
+      }else if(t.deco==="circles"){
+        ctx.beginPath();ctx.arc(x,y,r*2.2,0,Math.PI*2);
+        ctx.lineWidth=3;ctx.strokeStyle="#ffffff";ctx.stroke();
+      }else{
+        ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=4;
+    ctx.strokeRect(26,26,W-52,H-52);
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=t.fg;
+    var top=$("#meTop",stage).value.trim(),mid=$("#meMid",stage).value.trim(),bot=$("#meBot",stage).value.trim();
+    var size=+$("#meSize",stage).value;
+    $("#meSizeVal",stage).textContent=size;
+    if(top){ctx.font="600 44px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.fillText(top,W/2,120)}
+    if(mid){
+      ctx.font="900 "+size+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.lineWidth=Math.max(6,size/11);
+      ctx.strokeStyle=t.fg==="#ffffff"?"rgba(0,0,0,.35)":"rgba(255,255,255,.65)";
+      ctx.strokeText(mid,W/2,H/2);ctx.fillText(mid,W/2,H/2);
+    }
+    if(bot){ctx.font="600 40px 'PingFang SC','Microsoft YaHei',sans-serif";ctx.fillText(bot,W/2,H-112)}
+  }
+  ["meTop","meMid","meBot","meSize"].forEach(function(id){
+    $("#"+id,stage).addEventListener("input",draw);
+  });
+  $("#meDown",stage).onclick=function(){
+    var a=document.createElement("a");
+    a.download="实验室表情包.png";a.href=cv.toDataURL("image/png");a.click();
+    var m=$("#meMsg",stage);m.className="msg good";m.textContent="已生成图片，去聊天里发给大家吧。";
+  };
+  draw();
+};
+
+renderGrid();
+</script>
+</body>
+</html>
