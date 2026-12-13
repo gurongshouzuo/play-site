@@ -327,6 +327,135 @@ footer .sp{flex:1}
   .topbar .brand{font-size:14px}
   .user-chip .u-name{max-width:48px}
 }
+
+/* ===== 全设备适配（手机 / iPad / 电脑）+ 第一屏分类搜索 ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+.wrap{width:100%;max-width:1180px;
+  padding-left:max(clamp(14px,3vw,28px),env(safe-area-inset-left,0px));
+  padding-right:max(clamp(14px,3vw,28px),env(safe-area-inset-right,0px))}
+.topbar .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
+button,.tab,.card{touch-action:manipulation}
+.stage:focus{outline:none}
+/* 横幅收紧：分类 + 搜索 + 第一排游戏进入第一屏 */
+.hero{padding:clamp(18px,3.2vw,30px) 0 clamp(16px,2.6vw,24px)}
+.hero h1{font-size:clamp(24px,4vw,36px);margin-bottom:6px}
+.hero p{font-size:14.5px;max-width:720px}
+.hero .stats{margin-top:12px;gap:8px}
+.hero .stat{padding:6px 12px;font-size:12.5px;border-radius:999px}
+.hero .stat b{font-size:15px}
+/* 工具栏：吸顶，桌面/平板搜索与分类同行，手机分类三等分 */
+.toolbar{display:grid;gap:10px;padding:12px 0 10px;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.search{min-width:0}
+.search input{min-height:50px}
+.search .clear{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--paper);
+  color:var(--muted);font-size:16px;line-height:1;display:none;place-items:center}
+.search .clear.show{display:grid}
+.search kbd{display:none;flex:none;font:12px/1 inherit;color:var(--muted);
+  border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 7px;background:var(--paper)}
+@media(min-width:1024px) and (hover:hover){.search kbd{display:block}}
+.tabs{margin-top:0;flex-wrap:nowrap}
+.tab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 10px;min-height:46px;white-space:nowrap}
+.tab .n{font-size:12px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;
+  background:var(--paper);color:var(--muted)}
+.tab[aria-selected="true"] .n{background:rgba(255,255,255,.22);color:#fff}
+@media(min-width:760px){
+  .toolbar{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+  .tab{flex:none;padding:8px 20px}
+}
+.section-note{margin:10px 0 2px}
+/* 游戏网格：按设备宽度定列数，不横向滚动 */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{min-width:0}
+.card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:861px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card{min-height:168px}}
+@media(min-width:1241px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 游戏区：居中限宽，画布与棋盘随屏缩放不拉伸变形 */
+#playView{padding-top:10px}
+.play-head{position:sticky;top:var(--topbar-h);z-index:15;background:var(--paper);padding:10px 0 8px}
+.stage{max-width:920px;margin:0 auto;padding:clamp(16px,3vw,30px)}
+canvas.game{height:auto}
+#sCv{width:min(480px,100%)}
+#wCv{width:min(400px,100%)}
+#meCv{width:min(520px,100%)}
+.mem-grid{width:min(480px,100%)}
+.mine-grid{width:min(460px,100%)}
+.sudo{width:min(500px,100%)}
+.color-grid{width:min(480px,100%)}
+.slide-grid{width:min(420px,100%)}
+.wheel-box{width:min(400px,100%)}
+.flip-wrap,.fortune-card{width:min(460px,100%)}
+.react-pad{height:min(46dvh,340px);min-height:220px;user-select:none;-webkit-user-select:none}
+.mem-card,.mine-cell,.sudo button,.color-cell,.slide-cell{user-select:none;-webkit-user-select:none}
+.mine-cell{font-size:clamp(13px,3.6vw,17px)}
+.mem-card{font-size:clamp(26px,7vw,38px)}
+.slide-cell{font-size:clamp(22px,6vw,30px)}
+.type-text{font-size:clamp(17px,2.4vw,20px)}
+.hud .btn{flex:none}
+.quiz-opts,.result-box,.meme-form,.opts{width:min(560px,100%);margin-left:auto;margin-right:auto}
+.opts{margin-top:18px}
+.meme-form{margin-top:18px}
+/* 触控设备：加大点按区，防双击缩放误触 */
+@media(pointer:coarse){
+  .btn,.tab{min-height:48px}
+  .topbar a.back,.btn-auth,.user-chip{min-height:42px}
+  .dpad{grid-template-columns:repeat(3,68px);gap:8px}
+  .dpad button{height:60px;font-size:22px}
+  .pad button{width:54px;height:56px}
+  .quiz-opts button{min-height:56px}
+  .opts .del{width:48px}
+  .opts input{min-height:50px}
+  .swatch{width:56px;height:56px}
+  .user-menu button{min-height:48px}
+}
+/* iPad / 平板 */
+@media(min-width:700px) and (max-width:1180px){
+  .hero h1{font-size:32px}
+  .card{padding:18px 16px 16px}
+  .stage{padding:28px}
+  .overlay{align-items:center;padding:24px}
+  .sheet{border-radius:22px;max-height:88dvh;padding-bottom:24px}
+}
+/* 手机 */
+@media(max-width:640px){
+  .hero{padding:16px 0 14px}
+  .hero h1{font-size:23px}
+  .hero p{font-size:13.5px;line-height:1.6}
+  .hero .stats{margin-top:10px}
+  .toolbar{padding:10px 0 8px;gap:8px}
+  .search{padding:0 8px 0 12px;border-radius:13px}
+  .search input{min-height:48px}
+  .tab{min-height:44px;font-size:14.5px;padding:7px 6px}
+  .grid{gap:10px}
+  .card{padding:14px 12px 12px;min-height:136px;border-radius:16px}
+  .card .tile{width:42px;height:42px;border-radius:12px}
+  .card h3{font-size:15.5px}
+  .card p{font-size:12.5px}
+  .stage{padding:16px 12px;border-radius:18px}
+  .play-desc{margin-bottom:10px}
+  .hud .pill{font-size:13px}
+  footer .wrap{gap:10px}
+}
+@media(max-width:360px){
+  .card p{-webkit-line-clamp:2}
+  .tab .n{display:none}
+  .hero .stat{padding:5px 9px}
+}
+/* 手机横屏：压低横幅与工具栏，游戏区占满高度 */
+@media(max-height:500px) and (orientation:landscape){
+  .hero{padding:12px 0 10px}
+  .hero h1{font-size:21px;margin-bottom:2px}
+  .hero p,.hero .stats{display:none}
+  .toolbar{padding:8px 0}
+  .search input{min-height:44px}
+  .tab{min-height:42px}
+  .react-pad{height:54dvh;min-height:180px}
+  .stage{padding:14px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -342,7 +471,7 @@ footer .sp{flex:1}
 <div id="homeView">
   <section class="hero"><div class="wrap">
     <h1>课间十分钟，<em>来实验台放松一下</em></h1>
-    <p>八个小游戏、六个趣味互动，全部在网页里直接玩：不用下载，点开就能开始，成绩当场出。登录一次，实验室各站通用；不登录也照常玩。题库、签文和段子都是实验室自己写的。</p>
+    <p>八个小游戏、六个趣味互动，点开就能玩，成绩当场出。登录一次各站通用，不登录也照常玩。</p>
     <div class="stats">
       <span class="stat"><b>8</b>个小游戏</span>
       <span class="stat"><b>6</b>个趣味互动</span>
@@ -354,12 +483,12 @@ footer .sp{flex:1}
     <div class="toolbar">
       <label class="search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" placeholder="搜游戏：比如 扫雷 / 转盘 / 运势" aria-label="搜索游戏">
+        <input id="searchInput" type="search" placeholder="搜游戏：比如 扫雷 / 转盘 / 运势" aria-label="搜索游戏" autocomplete="off" enterkeyhint="search"><button class="clear" id="searchClear" type="button" aria-label="清除搜索">✕</button><kbd>/</kbd>
       </label>
       <div class="tabs" role="tablist" aria-label="分类">
-        <button class="tab" role="tab" aria-selected="true" data-cat="all">全部</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="game">小游戏</button>
-        <button class="tab" role="tab" aria-selected="false" data-cat="fun">趣味互动</button>
+        <button class="tab" role="tab" aria-selected="true" data-cat="all">全部<span class="n">14</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="game">小游戏<span class="n">8</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="fun">趣味互动<span class="n">6</span></button>
       </div>
     </div>
     <p class="section-note" id="countNote"></p>
@@ -510,9 +639,26 @@ $$(".tab").forEach(function(t){t.onclick=function(){
   $$(".tab").forEach(function(x){x.setAttribute("aria-selected","false")});
   t.setAttribute("aria-selected","true");curCat=t.dataset.cat;renderGrid();
 }});
-$("#searchInput").addEventListener("input",function(e){curQuery=e.target.value.trim().toLowerCase();renderGrid()});
+var searchInput=$("#searchInput"),searchClear=$("#searchClear");
+searchInput.addEventListener("input",function(e){
+  curQuery=e.target.value.trim().toLowerCase();
+  searchClear.classList.toggle("show",!!e.target.value);renderGrid();
+});
+searchClear.addEventListener("click",function(e){
+  e.preventDefault();searchInput.value="";curQuery="";
+  searchClear.classList.remove("show");renderGrid();searchInput.focus();
+});
+document.addEventListener("keydown",function(e){
+  var t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable);
+  if(e.key==="/"&&!typing&&$("#homeView").className.indexOf("off")<0){
+    e.preventDefault();searchInput.focus();searchInput.select();
+  }else if(e.key==="Escape"&&t===searchInput){
+    searchInput.value="";curQuery="";searchClear.classList.remove("show");renderGrid();searchInput.blur();
+  }
+});
+var homeScrollY=0;
 function openGame(g){
-  clearTimers();
+  clearTimers();homeScrollY=window.scrollY;
   $("#homeView").classList.add("off");
   $("#playView").classList.add("on");
   $("#playTitle").textContent=g.title;
@@ -520,12 +666,15 @@ function openGame(g){
   var stage=$("#stage");stage.innerHTML="";
   INIT[g.id](stage);
   window.scrollTo(0,0);
+  if(window.matchMedia&&matchMedia("(pointer:fine)").matches){
+    stage.setAttribute("tabindex","-1");stage.focus({preventScroll:true});
+  }
 }
 $("#backBtn").onclick=function(){
   clearTimers();
   $("#playView").classList.remove("on");
   $("#homeView").classList.remove("off");
-  window.scrollTo(0,0);
+  window.scrollTo(0,homeScrollY);
 };
 var INIT={};
 
