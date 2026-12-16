@@ -458,6 +458,29 @@ canvas.game{height:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
+
+<style>
+@media screen{
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #2580ed!important;outline-offset:3px;box-shadow:0 0 0 3px white!important}
+:where(button,a,label,select){touch-action:manipulation}
+:where(h2,h3,[id]):target{scroll-margin-top:88px}
+@media(max-width:680px){
+body input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]),body textarea,body select{font-size:16px!important}
+:where(button,select,input[type=search]){min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){
+html,body{scroll-behavior:auto!important}
+*,*::before,*::after{transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+}
+</style>
+<script>
+function catalogMatch(query,text){
+ const norm=value=>String(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+ const source=norm(text);
+ return query.trim().split(/\s+/).every(term=>source.includes(norm(term)));
+}
+</script>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -623,7 +646,7 @@ function renderGrid(){
   var grid=$("#grid");grid.innerHTML="";
   var list=GAMES.filter(function(g){
     return (curCat==="all"||g.cat===curCat)&&
-      (!curQuery||(g.title+g.desc+g.kw).toLowerCase().indexOf(curQuery)>=0);
+      (catalogMatch(curQuery,g.title+g.desc+g.kw));
   });
   $("#countNote").textContent=list.length?("共 "+list.length+" 个实验，点开即玩"):"";
   $("#empty").hidden=list.length>0;
