@@ -383,7 +383,7 @@ canvas.game{height:auto}
 #wCv{width:min(400px,100%)}
 #meCv{width:min(520px,100%)}
 .mem-grid{width:min(480px,100%)}
-.mine-grid{width:min(460px,100%)}
+.mine-grid{width:min(460px,100%);max-width:100%;grid-template-columns:repeat(9,minmax(0,1fr))}
 .sudo{width:min(500px,100%)}
 .color-grid{width:min(480px,100%)}
 .slide-grid{width:min(420px,100%)}
@@ -391,14 +391,19 @@ canvas.game{height:auto}
 .flip-wrap,.fortune-card{width:min(460px,100%)}
 .react-pad{height:min(46dvh,340px);min-height:220px;user-select:none;-webkit-user-select:none}
 .mem-card,.mine-cell,.sudo button,.color-cell,.slide-cell{user-select:none;-webkit-user-select:none}
-.mine-cell{font-size:clamp(13px,3.6vw,17px)}
+/* min-height:0 抵消移动端 button 的 min-height:40px，否则 aspect-ratio 会把每格撑到 40px 宽、9 列溢出 */
+.mine-cell{font-size:clamp(13px,3.6vw,17px);min-width:0;min-height:0;width:100%}
 .mem-card{font-size:clamp(26px,7vw,38px)}
 .slide-cell{font-size:clamp(22px,6vw,30px)}
 .type-text{font-size:clamp(17px,2.4vw,20px)}
 .hud .btn{flex:none}
 .quiz-opts,.result-box,.meme-form,.opts{width:min(560px,100%);margin-left:auto;margin-right:auto}
 .opts{margin-top:18px}
-.meme-form{margin-top:18px}
+.meme-form{margin-top:18px;grid-template-columns:minmax(0,1fr)}
+.meme-form label{min-width:0}
+.meme-form input[type=text],.meme-form input[type=range]{width:100%;min-width:0;max-width:100%;margin:0}
+.swatches{max-width:100%}
+.swatch{flex:none}
 /* 触控设备：加大点按区，防双击缩放误触 */
 @media(pointer:coarse){
   .btn,.tab{min-height:48px}
@@ -876,7 +881,7 @@ INIT.mine=function(stage){
   var N=9,MINES=10,cells=[],flagMode=false,over=false,opened=0,flags=0,sec=0,started=false,firstClick=true;
   stage.innerHTML=hud(['剩余雷 <b id="miLeft">10</b>','用时 <b id="miTime">0 秒</b>','<sp>',
     '<button class="btn" id="miFlag">插旗模式：关</button>','<button class="btn primary" id="miAgain">新一局</button>'])+
-    '<div class="mine-grid" id="miGrid" style="grid-template-columns:repeat(9,1fr)"></div>'+
+    '<div class="mine-grid" id="miGrid" style="grid-template-columns:repeat(9,minmax(0,1fr))"></div>'+
     '<p class="msg" id="miMsg">点开格子，数字表示周围 8 格里的雷数。怀疑有雷就打开插旗模式标记。第一下保证安全。</p>';
   var COLORS=["","#24538c","#2e8b57","#c0392b","#7a4a8c","#b3543f","#0f766e","#333","#888"];
   function neighbors(i){var x=i%N,y=Math.floor(i/N),r=[];
